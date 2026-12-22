@@ -1,38 +1,18 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-const AD_HOST = 'pagead2.googlesyndication.com';
-const AD_SCRIPT = /^https:\/\/pagead2\.googlesyndication\.com\//;
-
-/** Errors caused by the blocked AdSense request are expected. */
-const unexpected = (errors: string[]) =>
-  errors.filter((e) => !e.includes(AD_HOST) && !e.includes('ERR_FAILED'));
-
-/** Records page errors and blocks (but counts) AdSense requests. */
-async function watch(page: Page) {
-  const errors: string[] = [];
-  const adRequests: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  await page.route(AD_SCRIPT, (route) => {
-    adRequests.push(route.request().url());
-    return route.abort();
-  });
-  return { errors, adRequests };
-}
-
-const adsConfigured = (page: Page) =>
-  page
-    .locator('meta[name="google-adsense-account"]')
-    .count()
-    .then((n) => n > 0);
+import {
+  adsConfigured,
+  expectNoSeriousViolations,
+  unexpected,
+  watch,
+} from './helpers';
 
 test('home page shows all sections without errors', async ({ page }) => {
   const { errors } = await watch(page);
   await page.goto('/');
 
   await expect(page).toHaveTitle(/Ankit Kumar Pandit/);
-  for (const id of ['projects', 'skills', 'experience', 'contact']) {
+  for (const id of ['about', 'projects', 'skills', 'experience', 'contact']) {
     await expect(page.locator(`#${id}`)).toBeAttached();
   }
   await expect(page.locator('.work-grid__item').first()).toBeVisible();
@@ -64,6 +44,19 @@ test('legacy section URLs redirect home', async ({ page }) => {
   }
 });
 
+test('old project addresses lead to the page that replaced them', async ({
+  page,
+}) => {
+  await watch(page);
+  for (const [from, to] of [
+    ['/projects/ui-nuemorphism', /\/projects\/ui-neumorphism$/],
+    ['/projects/flash-cards', /\/projects\/flashcards$/],
+  ] as const) {
+    await page.goto(from);
+    await expect(page).toHaveURL(to);
+  }
+});
+
 test('unknown URLs show a noindex 404 page without ads', async ({ page }) => {
   const { adRequests } = await watch(page);
   await page.goto('/does-not-exist');
@@ -90,6 +83,7 @@ test('menu opens, navigates to a section and closes', async ({ page }) => {
 
   await toggle.click();
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  await expect(nav.getByRole('link', { name: 'about' })).toBeVisible();
   await expect(nav.getByRole('link', { name: 'skills' })).toBeVisible();
 
   await page.keyboard.press('Escape');
@@ -127,11 +121,7 @@ test('theme and language choices persist across reloads', async ({ page }) => {
 test('has no serious accessibility violations', async ({ page }) => {
   await page.goto('/');
   await page.waitForTimeout(3_000);
-  const results = await new AxeBuilder({ page }).analyze();
-  const serious = results.violations.filter((v) =>
-    ['serious', 'critical'].includes(v.impact ?? ''),
-  );
-  expect(serious.map((v) => `${v.id}: ${v.nodes.length} nodes`)).toEqual([]);
+  await expectNoSeriousViolations(page);
 });
 
 test('static files are served as text', async ({ request }) => {
@@ -230,12 +220,7 @@ test('privacy page opens directly, is indexable and has no ads or violations', a
   await page.waitForTimeout(2_000);
   expect(adRequests).toHaveLength(0);
   expect(unexpected(errors)).toEqual([]);
-
-  const results = await new AxeBuilder({ page }).analyze();
-  const serious = results.violations.filter((v) =>
-    ['serious', 'critical'].includes(v.impact ?? ''),
-  );
-  expect(serious.map((v) => `${v.id}: ${v.nodes.length} nodes`)).toEqual([]);
+  await expectNoSeriousViolations(page);
 });
 
 test('privacy page is listed in the sitemap, served as text', async ({

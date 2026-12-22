@@ -27,12 +27,25 @@ Settings live in `.env`, which is not committed. `.env.example` lists them:
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `VITE_ADSENSE_CLIENT` | AdSense publisher ID (`ca-pub-…`). Adds the AdSense meta tag, generates `ads.txt` and `app-ads.txt` (AdMob's, for the Android app) and loads ads. Leave empty for no ads. |
 
+## Pages
+
+`pnpm run build` writes the text of every public page into its own HTML file in `dist/`, so it can be read before any JavaScript runs: the home page, the privacy policy and one page per project. It also writes `404.html` for unknown addresses, `app.html` (the app with no page content) and `sitemap.xml`.
+
+To add a project page:
+
+1. Add the project to `projectPages` in `src/projects.ts`: its slug, facts, links, cover image (a file under `public/`, with its real width and height) and dates.
+2. Write the article in `src/content/projects/<slug>.md`, starting its headings at `##`.
+3. Set `"page": "<slug>"` on the project's card in both `src/assets/json/en/projects.json` and `src/assets/json/hi/projects.json`, adding the card if there isn't one.
+4. Update the tests that list the projects: `src/__tests__/projects.spec.ts`, `src/__tests__/articles.spec.ts` (which also holds each article to 600–900 words) and `e2e/projects.spec.ts`.
+
+The route, the built HTML and the sitemap entry follow from the list.
+
 ## Scripts
 
 | Command               | What it does                                           |
 | --------------------- | ------------------------------------------------------ |
 | `pnpm run dev`        | Dev server with hot reload                             |
-| `pnpm run build`      | Type-check and build for production into `dist/`       |
+| `pnpm run build`      | Type-check, build into `dist/` and write each page     |
 | `pnpm run preview`    | Serve the production build locally                     |
 | `pnpm run lint`       | ESLint and Prettier checks (`pnpm run format` fixes)   |
 | `pnpm run type-check` | TypeScript checks                                      |
