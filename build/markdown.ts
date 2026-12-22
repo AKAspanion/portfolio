@@ -18,7 +18,7 @@ function isOtherSite(href: string): boolean {
 
 parser.renderer.rules.link_open = (tokens, index, options, _env, self) => {
   const token = tokens[index];
-  if (token && isOtherSite(token.attrGet('href') ?? '')) {
+  if (token && isOtherSite(String(token.attrGet('href') ?? ''))) {
     token.attrSet('target', '_blank');
     token.attrSet('rel', 'noopener noreferrer');
   }
