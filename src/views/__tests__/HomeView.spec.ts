@@ -64,6 +64,112 @@ describe('HomeView', () => {
     wrapper.unmount();
   });
 
+  it('has the about section between the intro and the projects', async () => {
+    const { wrapper } = await mountWithApp(HomeView);
+    const ids = wrapper.findAll('section').map((s) => s.attributes('id'));
+    expect(ids.slice(0, 3)).toEqual(['home', 'about', 'projects']);
+    const about = wrapper.find('#about');
+    expect(about.find('h2').text()).toBe('ABOUT');
+    const paragraphs = about.findAll('p');
+    expect(paragraphs).toHaveLength(2);
+    expect(paragraphs[0]?.text()).toContain('GeekyAnts');
+    expect(paragraphs[1]?.text()).toContain('UI Neumorphism');
+    wrapper.unmount();
+  });
+
+  it('links the privacy policy from the footer', async () => {
+    const { wrapper } = await mountWithApp(HomeView);
+    expect(wrapper.find('footer a[href="/privacy"]').exists()).toBe(true);
+    wrapper.unmount();
+  });
+
+  it('describes itself in the head while shown', async () => {
+    document.title = 'Another page';
+    const { wrapper } = await mountWithApp(HomeView);
+    expect(document.title).toBe('Ankit Kumar Pandit — Software Engineer');
+    expect(
+      document.head
+        .querySelector('link[rel="canonical"]')
+        ?.getAttribute('href'),
+    ).toBe('https://spanion.in/');
+    wrapper.unmount();
+    expect(document.title).toBe('Another page');
+    expect(document.head.querySelector('link[rel="canonical"]')).toBeNull();
+  });
+
+  describe('project cards', () => {
+    const original = [...content.en.projects];
+    const base = original[0]!;
+
+    beforeEach(() => {
+      content.en.projects.splice(
+        0,
+        content.en.projects.length,
+        { ...base, name: 'Own page', img: 'fc', page: 'flashcards' },
+        { ...base, name: 'Elsewhere', img: 'dino', page: undefined },
+      );
+    });
+    afterEach(() => {
+      content.en.projects.splice(0, content.en.projects.length, ...original);
+    });
+
+    const cardLink = async () => {
+      const mounted = await mountWithApp(HomeView);
+      const links = mounted.wrapper.findAll('.work-grid__view-link a');
+      return { ...mounted, own: links[0]!, other: links[1]! };
+    };
+
+    it('links a project with a page to it, in the same tab', async () => {
+      const { wrapper, own } = await cardLink();
+      expect(own.attributes('href')).toBe('/projects/flashcards');
+      expect(own.attributes('target')).toBeUndefined();
+      wrapper.unmount();
+    });
+
+    it('opens the site of a project without a page in a new tab', async () => {
+      const { wrapper, other } = await cardLink();
+      expect(other.attributes('href')).toBe(base.link);
+      expect(other.attributes('target')).toBe('_blank');
+      wrapper.unmount();
+    });
+
+    it('moves to the page without reloading the site', async () => {
+      const { wrapper, router, own } = await cardLink();
+      const push = vi.spyOn(router, 'push');
+      const click = new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+      });
+      own.element.dispatchEvent(click);
+      expect(click.defaultPrevented).toBe(true);
+      expect(push).toHaveBeenCalledWith('/projects/flashcards');
+      wrapper.unmount();
+    });
+
+    it('leaves a click with a modifier key to the browser', async () => {
+      const { wrapper, router, own } = await cardLink();
+      const push = vi.spyOn(router, 'push');
+      // jsdom can't follow links; stop it trying, after the card has seen it.
+      let prevented: boolean | undefined;
+      const stop = (e: Event) => {
+        prevented = e.defaultPrevented;
+        e.preventDefault();
+      };
+      document.addEventListener('click', stop);
+      own.element.dispatchEvent(
+        new MouseEvent('click', {
+          bubbles: true,
+          cancelable: true,
+          metaKey: true,
+        }),
+      );
+      document.removeEventListener('click', stop);
+      expect(prevented).toBe(false);
+      expect(push).not.toHaveBeenCalled();
+      wrapper.unmount();
+    });
+  });
+
   it('shows the current year in the footer', async () => {
     const { wrapper } = await mountWithApp(HomeView);
     expect(wrapper.find('footer').text()).toContain(

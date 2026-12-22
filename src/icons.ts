@@ -1,22 +1,37 @@
 import {
   mdiAndroid,
   mdiArrowBottomLeft,
+  mdiBookOpenPageVariantOutline,
   mdiChevronLeft,
   mdiEmailOutline,
   mdiFacebook,
   mdiFirebase,
   mdiGithub,
+  mdiGooglePlay,
   mdiInstagram,
   mdiJquery,
   mdiLinkedin,
   mdiMoonWaningCrescent,
   mdiNodejs,
   mdiNotebookMultiple,
+  mdiNpm,
+  mdiOpenInNew,
   mdiReact,
   mdiVuejs,
   mdiVuetify,
   mdiWhiteBalanceSunny,
 } from '@mdi/js';
+
+import type { ProjectLink } from '@/projects';
+
+/** The icon of each kind of link on a project page. */
+export const projectLinkIcons: Record<ProjectLink['kind'], string> = {
+  live: mdiOpenInNew,
+  source: mdiGithub,
+  play: mdiGooglePlay,
+  npm: mdiNpm,
+  docs: mdiBookOpenPageVariantOutline,
+};
 
 export const icons = {
   arrowBottomLeft: mdiArrowBottomLeft,

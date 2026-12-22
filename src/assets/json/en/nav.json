@@ -6,6 +6,12 @@
     "tooltip": "go to home"
   },
   {
+    "id": 5,
+    "name": "about",
+    "domId": "about",
+    "tooltip": "read about me"
+  },
+  {
     "id": 1,
     "name": "projects",
     "domId": "projects",

@@ -5,6 +5,7 @@ import {
   type RouterHistory,
 } from 'vue-router';
 
+import { projectPages } from '@/projects';
 import { adsLoaded } from '@/util/ads';
 import HomeView from '@/views/HomeView.vue';
 
@@ -33,6 +34,14 @@ export const routes: RouteRecordRaw[] = [
     path,
     redirect,
   })),
+  // Matches only the projects that have a page, in exactly their spelling, so
+  // every other address falls through to the 404.
+  {
+    path: `/projects/:slug(${projectPages.map((page) => page.slug).join('|')})`,
+    name: 'project',
+    component: () => import('@/views/ProjectView.vue'),
+    sensitive: true,
+  },
   {
     path: '/privacy',
     name: 'privacy',
