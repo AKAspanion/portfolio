@@ -26,6 +26,8 @@ export interface Project {
   img: string;
   link: string;
   icons: ProjectTag[];
+  /** The slug of its page (see projects.ts), when it has one. */
+  page?: string;
 }
 
 export interface Experience {

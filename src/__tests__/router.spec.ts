@@ -1,39 +1,52 @@
 import { describe, expect, it } from 'vitest';
-import { createMemoryHistory, createRouter } from 'vue-router';
+import { createMemoryHistory } from 'vue-router';
 
-import { legacyPaths, routes } from '@/router';
+import { legacyPaths, makeRouter } from '@/router';
 
-function makeRouter() {
-  return createRouter({ history: createMemoryHistory(), routes });
+const moved: [string, string][] = [
+  ['/home', '/'],
+  ['/about', '/'],
+  ['/experience', '/'],
+  ['/projects', '/'],
+  ['/contact', '/'],
+  ['/exp', '/'],
+  ['/projects/ui-nuemorphism', '/projects/ui-neumorphism'],
+  ['/projects/flash-cards', '/projects/flashcards'],
+  ['/projects/lens-n-light', '/'],
+  ['/projects/notes-app', '/'],
+  ['/projects/feature-phone', '/'],
+  ['/projects/video-chat-room', '/'],
+  ['/projects/snake-game', '/'],
+  ['/projects/dog-training-startup', '/'],
+];
+
+async function visit(path: string) {
+  const router = makeRouter(createMemoryHistory());
+  await router.push(path);
+  return router.currentRoute.value;
 }
 
 describe('router', () => {
-  it.each(legacyPaths.map((p) => p.replace(':id', 'some-project')))(
-    'redirects %s to the home page',
-    async (path) => {
-      const router = makeRouter();
-      await router.push(path);
-      expect(router.currentRoute.value.path).toBe('/');
-      expect(router.currentRoute.value.name).toBe('home');
-    },
-  );
+  it('knows every old address', () => {
+    expect(legacyPaths).toEqual(Object.fromEntries(moved));
+  });
+
+  it.each(moved)('sends %s to %s', async (from, to) => {
+    expect((await visit(from)).path).toBe(to);
+  });
 
   it('serves the privacy policy at /privacy', async () => {
-    const router = makeRouter();
-    await router.push('/privacy');
-    expect(router.currentRoute.value.name).toBe('privacy');
-    expect(router.currentRoute.value.path).toBe('/privacy');
+    const route = await visit('/privacy');
+    expect(route.name).toBe('privacy');
+    expect(route.path).toBe('/privacy');
   });
 
-  it('sends paths below /privacy to the 404 page', async () => {
-    const router = makeRouter();
-    await router.push('/privacy/extra');
-    expect(router.currentRoute.value.name).toBe('not-found');
-  });
-
-  it('sends unknown paths to the 404 page', async () => {
-    const router = makeRouter();
-    await router.push('/does/not/exist');
-    expect(router.currentRoute.value.name).toBe('not-found');
+  it.each([
+    '/privacy/extra',
+    '/does/not/exist',
+    '/projects/anything-else',
+    '/projects/constructor',
+  ])('sends %s to the 404 page', async (path) => {
+    expect((await visit(path)).name).toBe('not-found');
   });
 });

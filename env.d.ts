@@ -8,3 +8,9 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
+
+// build/markdown.ts turns a Markdown file into its HTML.
+declare module '*.md' {
+  const html: string;
+  export default html;
+}

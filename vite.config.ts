@@ -5,9 +5,10 @@ import { defineConfig } from 'vite';
 import vuetify from 'vite-plugin-vuetify';
 
 import { adsense } from './build/adsense.ts';
+import { markdown } from './build/markdown.ts';
 
 export default defineConfig({
-  plugins: [vue(), vuetify({ autoImport: true }), adsense()],
+  plugins: [vue(), vuetify({ autoImport: true }), adsense(), markdown()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

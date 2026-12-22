@@ -1,19 +1,14 @@
-import { createPinia } from 'pinia';
-import { createApp, watchEffect } from 'vue';
+import { watchEffect } from 'vue';
+import { createWebHistory } from 'vue-router';
 
-import App from './App.vue';
+import { createPortfolio } from './app';
 import i18n from './plugins/i18n';
-import vuetify from './plugins/vuetify';
-import router from './router';
 import './styles/main.css';
 import { installSmoothScroll } from './util/smoothScroll';
 
-const app = createApp(App);
-
-app.use(createPinia());
-app.use(router);
-app.use(vuetify);
-app.use(i18n);
+const { app, router } = createPortfolio(
+  createWebHistory(import.meta.env.BASE_URL),
+);
 
 watchEffect(() => {
   document.documentElement.lang = i18n.global.locale.value;

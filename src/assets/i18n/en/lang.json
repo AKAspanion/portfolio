@@ -5,10 +5,32 @@
   "go-up": "GO UP",
   "scroll": "SCROLL",
   "copyright": "© {year} ANKIT KUMAR",
+  "about": {
+    "title": "ABOUT",
+    "body": "I'm a software engineer at GeekyAnts in Bengaluru, where I have worked since October 2020. Before that I built reusable web components and a UI framework with Vue and Vuetify at Global IDs in Kolkata, and REST APIs with Node at TCS.\n\nOn my own I build and maintain apps, mostly in TypeScript and JavaScript with Vue, React and Firebase, and one in Flutter. They include UI Neumorphism, a React component library with more than 600 stars on GitHub; a platform game that runs in the browser; and apps for studying with flash cards, keeping track of tasks, checking the weather and splitting bills. Their code is public. Six of the projects below have a page of their own, about how they work and what was hard to get right."
+  },
   "projects": {
     "title": "PROJECTS",
     "subtitle": "Here's a selection of projects I've worked on personally",
     "go-to": "Visit site"
+  },
+  "project": {
+    "live": "Open the app",
+    "source": "Source code",
+    "play": "Google Play",
+    "npm": "npm package",
+    "docs": "Documentation",
+    "year": "Started",
+    "status": "Status",
+    "technologies": "Built with",
+    "status-active": "In active development",
+    "status-maintained": "Maintained",
+    "status-archived": "Archived",
+    "more": "More projects",
+    "back": "Back to all projects",
+    "read": "Read more",
+    "load-failed": "This page didn't load.",
+    "retry": "Try again"
   },
   "experience": {
     "title": "EXPERIENCE",
@@ -32,6 +54,7 @@
     "title": "This page doesn't exist.",
     "back": "Back to the portfolio"
   },
+  "nav-privacy": "Privacy policy",
   "privacy": {
     "title": "Privacy policy",
     "page-title": "Privacy policy — Ankit Kumar Pandit",
@@ -48,7 +71,7 @@
       },
       "ads": {
         "title": "Ads (Google AdSense)",
-        "body": "The home page shows ads from Google AdSense. To show and measure ads, Google and its partners may use cookies and similar identifiers on your device, and may collect data such as your IP address and the pages you view, whether the ads are personalised or not. This site does not receive that data. Visitors in the European Economic Area, the United Kingdom and Switzerland are first shown Google's consent message, where they can accept or decline. More is on these Google pages:"
+        "body": "The home page and the project pages show ads from Google AdSense. To show and measure ads, Google and its partners may use cookies and similar identifiers on your device, and may collect data such as your IP address and the pages you view, whether the ads are personalised or not. This site does not receive that data. Visitors in the European Economic Area, the United Kingdom and Switzerland are first shown Google's consent message, where they can accept or decline. More is on these Google pages:"
       },
       "fonts": {
         "title": "Fonts (Google Fonts)",
