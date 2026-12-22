@@ -20,6 +20,8 @@ describe('NotFound', () => {
     expect(robotsMeta()?.getAttribute('content')).toBe('noindex');
     expect(canonicalLink()).toBeNull();
 
+    expect(document.title).toBe('Page not found — Ankit Kumar Pandit');
+
     wrapper.unmount();
     expect(robotsMeta()).toBeNull();
     expect(canonicalLink()).not.toBeNull();

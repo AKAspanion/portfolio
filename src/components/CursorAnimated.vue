@@ -10,7 +10,10 @@ const { smAndUp } = useDisplay();
 const theme = useTheme();
 
 // Only devices with a precise pointer get the custom cursor.
-const finePointer = window.matchMedia?.('(pointer: fine)').matches ?? true;
+// The build renders without a window, and without the cursor.
+const finePointer =
+  !import.meta.env.SSR &&
+  (window.matchMedia?.('(pointer: fine)').matches ?? true);
 const enabled = computed(() => finePointer && smAndUp.value);
 const hasTooltip = computed(
   () => !!cursor.value.tooltip || !!cursor.value.link,

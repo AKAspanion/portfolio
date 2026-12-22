@@ -22,6 +22,12 @@ body {
   transition: background-color 0.5s ease;
 }
 
+/* index.html sets the class while the app loads, so the HTML the build wrote
+   doesn't flash up before the intro. */
+.js-loading #app {
+  visibility: hidden;
+}
+
 #app {
   font-family: 'Rubik', sans-serif;
   -webkit-font-smoothing: antialiased;

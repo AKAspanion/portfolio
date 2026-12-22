@@ -4,30 +4,22 @@ import { useI18n } from 'vue-i18n';
 import { useTheme } from 'vuetify';
 
 import { useUiStore } from '@/stores/ui';
+import { setHead } from '@/util/head';
+import { notFoundHead } from '@/util/seo';
 
 const { t } = useI18n();
 const theme = useTheme();
 const ui = useUiStore();
 
-// Firebase serves index.html with a 200 for every path, so tell crawlers
-// this is not a real page and keep it out of the index (and out of ads).
-const robots = document.createElement('meta');
-robots.name = 'robots';
-robots.content = 'noindex';
-
-// A canonical link pointing at the home page would contradict noindex.
-const canonical = document.head.querySelector('link[rel="canonical"]');
+// Keeps the page out of the index, without a canonical link, while it is shown.
+let restoreHead: (() => void) | undefined;
 
 onMounted(() => {
-  document.head.appendChild(robots);
-  canonical?.remove();
+  restoreHead = setHead(notFoundHead());
   ui.loaded = true;
 });
 
-onBeforeUnmount(() => {
-  robots.remove();
-  if (canonical) document.head.appendChild(canonical);
-});
+onBeforeUnmount(() => restoreHead?.());
 </script>
 
 <template>

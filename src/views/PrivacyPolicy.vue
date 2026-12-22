@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, watchEffect } from 'vue';
+import { computed, onBeforeUnmount, onMounted, watch } from 'vue';
 import { I18nT, useI18n } from 'vue-i18n';
 import { useTheme } from 'vuetify';
 
 import { CONTACT_EMAIL } from '@/content';
 import { useUiStore } from '@/stores/ui';
+import { setHead } from '@/util/head';
+import { privacyHead } from '@/util/seo';
 
-const CANONICAL_URL = 'https://spanion.in/privacy';
 /** When the policy last changed: update it with every edit to the text. */
-const UPDATED = '2026-11-03';
+const UPDATED = '2026-12-23';
 const GOOGLE_PARTNER_SITES =
   'https://policies.google.com/technologies/partner-sites';
 const GOOGLE_AD_SETTINGS = 'https://myadcenter.google.com/';
@@ -39,36 +40,22 @@ const updated = computed(() =>
   }).format(new Date(UPDATED)),
 );
 
-// Firebase serves index.html for every path, so its canonical link names the
-// home page. While this page is shown, the link names this page instead.
-const previousTitle = document.title;
-const canonical = document.head.querySelector('link[rel="canonical"]');
-const previousHref = canonical?.getAttribute('href') ?? null;
-let addedCanonical: HTMLLinkElement | undefined;
+// The title follows the language, so the head is set again when it changes.
+let restoreHead: (() => void) | undefined;
 
-watchEffect(() => {
-  document.title = t('privacy.page-title');
-});
+function applyHead() {
+  restoreHead?.();
+  restoreHead = setHead(privacyHead(t('privacy.page-title')));
+}
 
 onMounted(() => {
-  if (canonical) {
-    canonical.setAttribute('href', CANONICAL_URL);
-  } else {
-    addedCanonical = document.createElement('link');
-    addedCanonical.rel = 'canonical';
-    addedCanonical.href = CANONICAL_URL;
-    document.head.appendChild(addedCanonical);
-  }
+  applyHead();
   ui.loaded = true;
 });
 
-onBeforeUnmount(() => {
-  document.title = previousTitle;
-  if (canonical && previousHref !== null) {
-    canonical.setAttribute('href', previousHref);
-  }
-  addedCanonical?.remove();
-});
+watch(locale, applyHead);
+
+onBeforeUnmount(() => restoreHead?.());
 </script>
 
 <template>

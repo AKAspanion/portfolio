@@ -69,6 +69,14 @@ describe('PrivacyPolicy', () => {
     expect(document.title).toBe(ORIGINAL_TITLE);
   });
 
+  it('describes itself to link previews while shown', async () => {
+    const { wrapper } = await mountWithApp(PrivacyPolicy, {}, '/privacy');
+    const url = () => document.head.querySelector('meta[property="og:url"]');
+    expect(url()?.getAttribute('content')).toBe('https://spanion.in/privacy');
+    wrapper.unmount();
+    expect(url()).toBeNull();
+  });
+
   it('copes with a head that has no canonical link', async () => {
     const { wrapper } = await mountWithApp(PrivacyPolicy, {}, '/privacy');
     expect(() => wrapper.unmount()).not.toThrow();
@@ -113,7 +121,7 @@ describe('PrivacyPolicy', () => {
 
   it('shows the last-updated date', async () => {
     const { wrapper } = await mountWithApp(PrivacyPolicy, {}, '/privacy');
-    expect(wrapper.text()).toMatch(/Last updated.*2026/);
+    expect(wrapper.text()).toContain('Last updated: December 23, 2026');
     wrapper.unmount();
   });
 });

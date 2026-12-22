@@ -2,10 +2,38 @@
   "hosting": {
     "public": "dist",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
-    "rewrites": [
+    "cleanUrls": true,
+    "trailingSlash": false,
+    "redirects": [
+      { "source": "/home", "destination": "/", "type": 301 },
+      { "source": "/about", "destination": "/", "type": 301 },
+      { "source": "/experience", "destination": "/", "type": 301 },
+      { "source": "/projects", "destination": "/", "type": 301 },
+      { "source": "/contact", "destination": "/", "type": 301 },
+      { "source": "/exp", "destination": "/", "type": 301 },
       {
-        "source": "**",
-        "destination": "/index.html"
+        "source": "/projects/ui-nuemorphism",
+        "destination": "/projects/ui-neumorphism",
+        "type": 301
+      },
+      {
+        "source": "/projects/flash-cards",
+        "destination": "/projects/flashcards",
+        "type": 301
+      },
+      { "source": "/projects/lens-n-light", "destination": "/", "type": 301 },
+      { "source": "/projects/notes-app", "destination": "/", "type": 301 },
+      { "source": "/projects/feature-phone", "destination": "/", "type": 301 },
+      {
+        "source": "/projects/video-chat-room",
+        "destination": "/",
+        "type": 301
+      },
+      { "source": "/projects/snake-game", "destination": "/", "type": 301 },
+      {
+        "source": "/projects/dog-training-startup",
+        "destination": "/",
+        "type": 301
       }
     ],
     "headers": [
