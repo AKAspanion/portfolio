@@ -61,7 +61,7 @@ describe('ProjectView', () => {
     const cover = wrapper.find('img');
     expect(cover.attributes()).toMatchObject({
       src: '/images/ss/fc.webp',
-      alt: 'The Flashcards app showing a deck of study cards',
+      alt: 'An early version of Flashcards, with card sets on coloured tiles',
       width: '1920',
       height: '1080',
     });
