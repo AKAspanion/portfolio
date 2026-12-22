@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-22
 - **Work item:** tmp-project-pages
-- **Status:** draft, waiting for approval
+- **Status:** approved 2026-12-22
 - **Followed by:** the blog, already specified in [2026-11-03-blog.md](2026-11-03-blog.md). **What this changes in the blog spec** lists the lines this work moves.
 
 ## Goal
@@ -154,14 +154,15 @@ Details:
 
 ## What can go wrong
 
-| Case                                      | What happens                                                       |
-| ----------------------------------------- | ------------------------------------------------------------------ |
-| Unknown project slug                      | `404` status and the not-found page, with `noindex` and no ads     |
-| A slug with odd characters, such as `%E0` | The same. The slug is only compared with the known list            |
-| JavaScript off, blocked or failing        | The page's full text is readable                                   |
-| An image fails to load                    | Its alt text shows. Its size is reserved, so the text doesn't jump |
-| Back from the home page to a 404          | The page reloads without ads, as today                             |
-| A project's article file is missing       | The build fails and names the slug                                 |
+| Case                                              | What happens                                                       |
+| ------------------------------------------------- | ------------------------------------------------------------------ |
+| Unknown project slug                              | `404` status and the not-found page, with `noindex` and no ads     |
+| A slug with odd characters, such as `%E0`         | The same. The slug is only compared with the known list            |
+| JavaScript off, blocked or failing                | The page's full text is readable                                   |
+| An image fails to load                            | Its alt text shows. Its size is reserved, so the text doesn't jump |
+| Back from the home page to a 404                  | The page reloads without ads, as today                             |
+| An article doesn't load when moving between pages | The page says so and offers to try again. No ads are requested     |
+| A project's article file is missing               | The build fails and names the slug                                 |
 
 ## Testing
 
