@@ -3,6 +3,7 @@
     "name": "यूआइ  न्युमोरफिस्म",
     "img": "neu",
     "link": "https://akaspanion.github.io/ui-neumorphism/",
+    "page": "ui-neumorphism",
     "icons": [
       {
         "name": "रियेक्ट",
@@ -19,7 +20,8 @@
   {
     "name": "डिनो'स  एडवेंचर",
     "img": "dino",
-    "link": "https://akaspanion.github.io/platformer-game/",
+    "link": "https://dino.spanion.in",
+    "page": "dinos-adventure",
     "icons": [
       {
         "name": "JavaScript",
@@ -41,7 +43,8 @@
   {
     "name": "फ़्लैश कार्ड्स",
     "img": "fc",
-    "link": "https://spanion-flash-cards.web.app/",
+    "link": "https://flashcards.spanion.in",
+    "page": "flashcards",
     "icons": [
       {
         "name": "भीयू",
@@ -68,7 +71,8 @@
   {
     "name": "टास्क मैनेजर",
     "img": "task",
-    "link": "https://spanion-todo.web.app/",
+    "link": "https://todo.spanion.in",
+    "page": "task-manager",
     "icons": [
       {
         "name": "भीयू",
@@ -90,7 +94,8 @@
   {
     "name": "ब्यूटीफुल वेदर",
     "img": "weather",
-    "link": "https://play.google.com/store/apps/details?id=spanion.flutterweather.xyz",
+    "link": "https://play.google.com/store/apps/details?id=in.spanion.weather",
+    "page": "beautiful-weather",
     "icons": [
       {
         "name": "फ्लटर",
@@ -105,9 +110,27 @@
     ]
   },
   {
+    "name": "स्प्लिटिफ़ाई",
+    "img": "splitify",
+    "link": "https://splitify.spanion.in",
+    "page": "splitify",
+    "icons": [
+      {
+        "name": "रियेक्ट",
+        "icon": "react",
+        "color": "#61DAFB"
+      },
+      {
+        "name": "फायरबेस",
+        "icon": "firebase",
+        "color": "#FFCA28"
+      }
+    ]
+  },
+  {
     "name": "ग्रोसरी ऐप प्रोटोटाइप",
     "img": "grocery",
-    "link": "https://expo.io/@spanion/projects/react-native-grocery",
+    "link": "https://github.com/AKAspanion/react-native-grocery",
     "icons": [
       {
         "name": "रियेक्ट नेटिव",
@@ -136,7 +159,7 @@
   {
     "name": "नोट्स अप्प",
     "img": "note",
-    "link": "https://ankitkumarspanion.github.io/iarani-test/",
+    "link": "https://akaspanion.github.io/iarani-test/",
     "icons": [
       {
         "name": "रियेक्ट",
@@ -158,7 +181,7 @@
   {
     "name": "फीचर फ़ोन क्लोन",
     "img": "phone",
-    "link": "https://ankitkumarspanion.github.io/ownerstown-test-app/",
+    "link": "https://akaspanion.github.io/ownerstown-test-app/",
     "icons": [
       {
         "name": "एचटीएम्ल",
@@ -187,7 +210,7 @@
   {
     "name": "वीडियो चैट रूम",
     "img": "chat",
-    "link": "https://spanion-video-chat.herokuapp.com/",
+    "link": "https://spanion-video-chat.onrender.com/",
     "icons": [
       {
         "name": "नोड",

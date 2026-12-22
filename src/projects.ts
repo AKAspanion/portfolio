@@ -40,7 +40,7 @@ export const projectPages: ProjectPage[] = [
     ],
     cover: {
       src: '/images/ss/neu.webp',
-      alt: 'The UI Neumorphism documentation site, showing soft, raised components',
+      alt: 'A sample fitness app made with UI Neumorphism, in its light and dark themes',
       width: 1280,
       height: 1440,
     },
@@ -61,7 +61,7 @@ export const projectPages: ProjectPage[] = [
     ],
     cover: {
       src: '/images/ss/dino.webp',
-      alt: "The dinosaur hero of Dino's Adventure standing in a grassland level",
+      alt: "A grassland level in Dino's Adventure, with the green dinosaur, coins and enemies",
       width: 1920,
       height: 1080,
     },
@@ -82,7 +82,7 @@ export const projectPages: ProjectPage[] = [
     ],
     cover: {
       src: '/images/ss/fc.webp',
-      alt: 'The Flashcards app showing a deck of study cards',
+      alt: 'An early version of Flashcards, with card sets on coloured tiles',
       width: 1920,
       height: 1080,
     },
@@ -93,7 +93,7 @@ export const projectPages: ProjectPage[] = [
     slug: 'task-manager',
     name: 'Task Manager',
     summary:
-      'An installable to-do app with labels, a calendar and a reminder an hour before each task is due.',
+      'An installable to-do app with labels, a calendar and reminders in the hour before a task is due.',
     year: 2019,
     status: 'active',
     technologies: ['Vue', 'TypeScript', 'Vuetify', 'Firebase'],
@@ -103,7 +103,7 @@ export const projectPages: ProjectPage[] = [
     ],
     cover: {
       src: '/images/ss/task.webp',
-      alt: 'The Task Manager app showing a list of tasks',
+      alt: 'The Task Manager board, with coloured task cards under Todo and Done',
       width: 1920,
       height: 1080,
     },
@@ -114,7 +114,7 @@ export const projectPages: ProjectPage[] = [
     slug: 'beautiful-weather',
     name: 'Beautiful Weather',
     summary:
-      'An Android weather app in Flutter that draws the sky as an animation and switches between four weather services.',
+      'An Android weather app in Flutter with animated icons, a home-screen widget and four weather services that stand in for each other.',
     year: 2020,
     status: 'maintained',
     technologies: ['Flutter', 'Dart', 'Kotlin'],
@@ -127,9 +127,9 @@ export const projectPages: ProjectPage[] = [
     ],
     cover: {
       src: '/images/ss/weather.webp',
-      alt: 'The Beautiful Weather app showing the current temperature over an animated sky',
-      width: 1920,
-      height: 1080,
+      alt: 'Beautiful Weather on two phones, one in the light theme and one in the dark',
+      width: 1024,
+      height: 500,
     },
     published: '2026-12-23',
     updated: '2026-12-23',
@@ -138,7 +138,7 @@ export const projectPages: ProjectPage[] = [
     slug: 'splitify',
     name: 'Splitify',
     summary:
-      'A web app for sharing group expenses that works out who owes whom and settles it in the fewest payments.',
+      'A web app for sharing group expenses that works out who owes whom and turns the debts into a short list of payments.',
     year: 2024,
     status: 'active',
     technologies: ['Next.js', 'React', 'TypeScript', 'Firebase'],
@@ -148,7 +148,7 @@ export const projectPages: ProjectPage[] = [
     ],
     cover: {
       src: '/images/ss/splitify.webp',
-      alt: "The Splitify app showing a group's shared expenses",
+      alt: 'The Splitify sign-in screen',
       width: 1920,
       height: 1080,
     },

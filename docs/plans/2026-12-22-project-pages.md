@@ -351,7 +351,7 @@ The spec's author writes this task directly, not a subagent: it has read the rep
 
 - Create: `src/content/projects/ui-neumorphism.md`, `src/content/projects/dinos-adventure.md`, `src/content/projects/flashcards.md`, `src/content/projects/task-manager.md`, `src/content/projects/beautiful-weather.md`, `src/content/projects/splitify.md`
 - Create: `public/images/splitify.webp`, `public/images/ss/splitify.webp`, `public/images/projects/dinos-adventure-levels.webp`, `public/images/projects/dinos-adventure-boss.webp`
-- Modify: `src/projects.ts` (facts only), `src/assets/json/en/projects.json`, `src/assets/json/hi/projects.json`
+- Modify: `public/images/ss/weather.webp`, `src/projects.ts` (facts only), `src/assets/json/en/projects.json`, `src/assets/json/hi/projects.json`
 - Create: `docs/project-page-questions.md`
 - Test: `src/__tests__/articles.spec.ts`
 
@@ -397,7 +397,7 @@ Expected: PASS
 - [ ] **Step 5: Commit**
 
 ```bash
-git add src/content/projects/ui-neumorphism.md src/content/projects/dinos-adventure.md src/content/projects/flashcards.md src/content/projects/task-manager.md src/content/projects/beautiful-weather.md src/content/projects/splitify.md public/images/splitify.webp public/images/ss/splitify.webp public/images/projects/dinos-adventure-levels.webp public/images/projects/dinos-adventure-boss.webp src/projects.ts src/assets/json/en/projects.json src/assets/json/hi/projects.json docs/project-page-questions.md src/__tests__/articles.spec.ts
+git add src/content/projects/ui-neumorphism.md src/content/projects/dinos-adventure.md src/content/projects/flashcards.md src/content/projects/task-manager.md src/content/projects/beautiful-weather.md src/content/projects/splitify.md public/images/splitify.webp public/images/ss/splitify.webp public/images/ss/weather.webp public/images/projects/dinos-adventure-levels.webp public/images/projects/dinos-adventure-boss.webp src/projects.ts src/assets/json/en/projects.json src/assets/json/hi/projects.json docs/project-page-questions.md src/__tests__/articles.spec.ts
 git commit -m "Write the six project articles and correct the project cards' links."
 ```
 
