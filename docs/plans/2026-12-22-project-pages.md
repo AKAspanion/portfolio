@@ -345,7 +345,7 @@ git commit -m "Add the project page and the about section, and link the privacy 
 
 ### Task 4: The six articles, their images and the corrected project cards
 
-The session that wrote the spec writes this task itself, not a subagent: it has read the repositories, and the text is what this work is for.
+The spec's author writes this task directly, not a subagent: it has read the repositories, and the text is what this work is for.
 
 **Files:**
 
@@ -370,8 +370,6 @@ The Splitify images are captures of its public screens. The Dino images are the 
 - §The text: "Motives, feelings and lessons are written only when the repository states them."
 - §The text: "An unanswered one leaves its sentence out. It never becomes a guess."
 - §The home page: "**Splitify** becomes the 14th card. It isn't on the site today."
-
-**Tags:** not security: the word only names the working session that writes the text; nothing here touches sign-in.
 
 **Knowledge:** `features/project-pages`: the text rules, that nothing is invented and the owner approves every article.
 
