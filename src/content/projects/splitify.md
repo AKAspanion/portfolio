@@ -12,7 +12,7 @@ Splitify first works out one number for each person: everything they paid, minus
 2. Have the first pay the second as much as settles one of them completely.
 3. Carry on until everyone is at zero.
 
-Every payment finishes at least one person, and the last one finishes two. So a group of six never needs more than five payments, however many expenses there were. This simple method doesn't always find the smallest possible number, but the result is short and easy to follow. The full list of who owes whom for what is still there for anyone who wants to check it.
+Every payment finishes at least one person, and the last one finishes two. So a group of six never needs more than five payments, however many expenses there were. This simple method doesn't always find the smallest possible number, but the result is short and easy to follow.
 
 ## Balances are never stored
 
