@@ -32,7 +32,7 @@ export const projectPages: ProjectPage[] = [
       'A React library of more than 50 components in the soft, extruded neumorphic style, themed entirely with CSS variables.',
     year: 2020,
     status: 'maintained',
-    technologies: ['React', 'JavaScript', 'SCSS', 'CSS variables'],
+    technologies: ['React', 'JavaScript', 'CSS Modules', 'CSS variables'],
     links: [
       { kind: 'docs', url: 'https://akaspanion.github.io/ui-neumorphism/' },
       { kind: 'npm', url: 'https://www.npmjs.com/package/ui-neumorphism' },

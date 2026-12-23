@@ -22,7 +22,7 @@ The amounts in an expense can't be edited once it is saved. You can correct the 
 
 ## Adding an expense with no signal
 
-You can open Splitify without a connection, look at any group you have seen before, add an expense and record a payment. The new entry appears straight away, marked "Waiting to sync".
+You can open Splitify without a connection, look at any group you have opened recently, add an expense and record a payment. The new entry appears straight away, marked "Waiting to sync".
 
 The interesting cases come later, when the phone is back online:
 

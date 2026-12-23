@@ -10,7 +10,7 @@ The fix was to stop depending on one. The app now knows four weather services: O
 
 Two small rules make this work well:
 
-- The service that answered last time is asked first, so a normal refresh costs a single request.
+- The service that answered last time is asked first, so a normal refresh asks only one service.
 - A service that has just failed goes to the back of the line for 15 minutes. It isn't dropped, because if all the others fail too, it is still worth a try.
 
 Each service describes the weather in its own words and its own codes. The app translates them all into one set of codes, and writes its own description for each. That made it possible to offer the app in ten languages, including Arabic and Urdu, where the whole layout is mirrored to read from right to left.

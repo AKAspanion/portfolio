@@ -42,7 +42,7 @@ Because the text comes from outside, the server checks each world again before p
 
 ## Keeping it fast
 
-The parts that need a server, such as signing in, shared worlds and leaderboards, are loaded only when a player opens them. The game itself starts without them, and the story can be played with no account.
+The parts that need a server, such as signing in, shared worlds and leaderboards, are loaded only when a player opens them, or if they have signed in before. The game itself starts without them, and the story can be played with no account.
 
 Automated tests cover combat, bosses, the generator and every story level. One of them plays each level with random button presses.
 

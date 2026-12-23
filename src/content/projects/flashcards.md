@@ -19,7 +19,7 @@ The home screen counts what is due today across all your sets and puts it into o
 
 This method is a variant of SM-2, which dates from the 1980s. There is a newer option called FSRS, which predicts how likely you are to have forgotten each card.
 
-The app uses SM-2 on purpose. It is simpler to test, because the same rating always gives the same date, and it needs no tuning for each person. The whole scheduler is one short function that takes a card's state, a rating and today's date. If FSRS ever turns out to be worth it, that one function can be replaced without touching the rest of the app or the cards people have already saved.
+The app uses SM-2 on purpose. It is simpler to test, because the same rating always gives the same date, and it needs no tuning for each person. The whole scheduler is one short function that takes a card's state, a rating and today's date. If FSRS ever turns out to be worth it, that one function can be replaced without touching the rest of the app. Of what people have saved, only the review data on each card would change.
 
 ## Showing text that strangers wrote
 
