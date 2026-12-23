@@ -1,5 +1,7 @@
 # Project Pages Implementation Plan
 
+**Status:** complete, commits 95271d8..c866fac, 2026-12-23. Record: [2026-12-22-project-pages.record.md](2026-12-22-project-pages.record.md)
+
 > **For agentic workers:** REQUIRED SUB-SKILL: the project's workflow policy names the executor (`run.executor`): ga:feature-build-team by default, or ga:feature-build. Follow the policy and this plan's Checkpoints. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Six project pages at `/projects/<slug>`, an about section on the home page, and every public page's text in the HTML the site serves, so AdSense's reviewers and every crawler see real content.
@@ -157,20 +159,20 @@ New string keys, in both languages: `about.title`, `about.body`, `nav-privacy`, 
 - Every summary in `projectPages` is at most 160 characters, every link is `https://`, and the slugs are the six in Global Constraints.
 - Given each key of `legacyPaths`, when the router goes there, then it lands on the mapped path; given `/projects/anything-else`, then it lands on `not-found`.
 
-- [ ] **Step 1: Add the dependencies** with `pnpm add -D markdown-it @types/markdown-it`, and create each module in Interfaces with its real signature and an empty result
-- [ ] **Step 2: Write the failing tests** for each Acceptance case
-- [ ] **Step 3: Run them to verify they fail**
+- [x] **Step 1: Add the dependencies** with `pnpm add -D markdown-it @types/markdown-it`, and create each module in Interfaces with its real signature and an empty result
+- [x] **Step 2: Write the failing tests** for each Acceptance case
+- [x] **Step 3: Run them to verify they fail**
 
 Run: `pnpm exec vitest run src/util/__tests__/seo.spec.ts src/util/__tests__/head.spec.ts src/__tests__/projects.spec.ts build/__tests__/markdown.spec.ts src/__tests__/router.spec.ts`
 Expected: FAIL on the assertions
 
-- [ ] **Step 4: Implement to the Interfaces**, add the strings to both language files, and make `src/main.ts` start the app from `createPortfolio(createWebHistory())` with its behaviour unchanged
-- [ ] **Step 5: Run them to verify they pass**
+- [x] **Step 4: Implement to the Interfaces**, add the strings to both language files, and make `src/main.ts` start the app from `createPortfolio(createWebHistory())` with its behaviour unchanged
+- [x] **Step 5: Run them to verify they pass**
 
 Run: `pnpm exec vitest run src/util/__tests__/seo.spec.ts src/util/__tests__/head.spec.ts src/__tests__/projects.spec.ts build/__tests__/markdown.spec.ts src/__tests__/router.spec.ts`
 Expected: PASS
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add package.json pnpm-lock.yaml src/app.ts src/projects.ts src/util/seo.ts src/util/head.ts build/markdown.ts src/main.ts src/router/index.ts src/plugins/vuetify.ts src/util/preferences.ts src/content.ts env.d.ts vite.config.ts src/assets/i18n/en/lang.json src/assets/i18n/hi/lang.json src/util/__tests__/seo.spec.ts src/util/__tests__/head.spec.ts src/__tests__/projects.spec.ts build/__tests__/markdown.spec.ts src/__tests__/router.spec.ts
@@ -252,19 +254,19 @@ While rendering (`import.meta.env.SSR`): `MaskText` shows its text, the ui store
 - `firebase.json` has a `301` redirect for every key of `legacyPaths` with the same destination, `cleanUrls` true, and no rewrite whose source is `**`.
 - The 404 page and the privacy policy keep passing their existing tests.
 
-- [ ] **Step 1: Write the failing tests** for each Acceptance case, with the modules created with their real signatures first
-- [ ] **Step 2: Run them to verify they fail**
+- [x] **Step 1: Write the failing tests** for each Acceptance case, with the modules created with their real signatures first
+- [x] **Step 2: Run them to verify they fail**
 
 Run: `pnpm exec vitest run build/__tests__/prerender.spec.ts src/__tests__/entryServer.spec.ts src/__tests__/hosting.spec.ts src/views/__tests__/NotFound.spec.ts src/views/__tests__/PrivacyPolicy.spec.ts`
 Expected: FAIL on the assertions
 
-- [ ] **Step 3: Implement to the Interfaces**
-- [ ] **Step 4: Run them to verify they pass**
+- [x] **Step 3: Implement to the Interfaces**
+- [x] **Step 4: Run them to verify they pass**
 
 Run: `pnpm exec vitest run build/__tests__/prerender.spec.ts src/__tests__/entryServer.spec.ts src/__tests__/hosting.spec.ts src/views/__tests__/NotFound.spec.ts src/views/__tests__/PrivacyPolicy.spec.ts`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add build/prerender.ts src/entry-server.ts vite.config.ts index.html firebase.json src/main.ts src/styles/main.css src/App.vue src/components/MaskText.vue src/components/CursorAnimated.vue src/stores/ui.ts src/views/NavMenu.vue src/views/NotFound.vue src/views/PrivacyPolicy.vue public/sitemap.xml build/__tests__/prerender.spec.ts src/__tests__/entryServer.spec.ts src/__tests__/hosting.spec.ts src/views/__tests__/NotFound.spec.ts src/views/__tests__/PrivacyPolicy.spec.ts
@@ -322,19 +324,19 @@ An unknown slug never reaches `ProjectView`: the route matches only the six slug
 - Given a card with `page`, then its link is `/projects/<page>` with no `target`; given one without, then it opens its site in a new tab.
 - Every menu item points at one of `home`, `about`, `projects`, `skills`, `experience`, `contact`.
 
-- [ ] **Step 1: Write the failing tests** for each Acceptance case, with `loadArticle` stubbed
-- [ ] **Step 2: Run them to verify they fail**
+- [x] **Step 1: Write the failing tests** for each Acceptance case, with `loadArticle` stubbed
+- [x] **Step 2: Run them to verify they fail**
 
 Run: `pnpm exec vitest run src/views/__tests__/ProjectView.spec.ts src/components/__tests__/SiteFooter.spec.ts src/views/__tests__/HomeView.spec.ts src/__tests__/content.spec.ts`
 Expected: FAIL on the assertions
 
-- [ ] **Step 3: Implement to the Interfaces**, following `src/views/PrivacyPolicy.vue` for the reading width, theme and spacing
-- [ ] **Step 4: Run them to verify they pass**
+- [x] **Step 3: Implement to the Interfaces**, following `src/views/PrivacyPolicy.vue` for the reading width, theme and spacing
+- [x] **Step 4: Run them to verify they pass**
 
 Run: `pnpm exec vitest run src/views/__tests__/ProjectView.spec.ts src/components/__tests__/SiteFooter.spec.ts src/views/__tests__/HomeView.spec.ts src/__tests__/content.spec.ts`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/views/ProjectView.vue src/components/SiteFooter.vue src/views/HomeView.vue src/router/index.ts src/assets/json/en/nav.json src/assets/json/hi/nav.json src/icons.ts src/views/__tests__/ProjectView.spec.ts src/components/__tests__/SiteFooter.spec.ts src/views/__tests__/HomeView.spec.ts src/__tests__/content.spec.ts
@@ -382,19 +384,19 @@ The Splitify images are captures of its public screens. The Dino images are the 
 - `projects.json` has 14 cards in each language. The six with a `page` name a slug in `projectPages`.
 - The Grocery card links to `https://github.com/AKAspanion/react-native-grocery`, Video Chat to `https://spanion-video-chat.onrender.com/`, and no card links to `herokuapp.com`, `expo.io` or `spanion.flutterweather.xyz`.
 
-- [ ] **Step 1: Write the failing tests** for each Acceptance case
-- [ ] **Step 2: Run them to verify they fail**
+- [x] **Step 1: Write the failing tests** for each Acceptance case
+- [x] **Step 2: Run them to verify they fail**
 
 Run: `pnpm exec vitest run src/__tests__/articles.spec.ts`
 Expected: FAIL on the assertions
 
-- [ ] **Step 3: Write the articles, images, cards and questions**, checking each claim against its repository
-- [ ] **Step 4: Run them to verify they pass**
+- [x] **Step 3: Write the articles, images, cards and questions**, checking each claim against its repository
+- [x] **Step 4: Run them to verify they pass**
 
 Run: `pnpm exec vitest run src/__tests__/articles.spec.ts`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/content/projects/ui-neumorphism.md src/content/projects/dinos-adventure.md src/content/projects/flashcards.md src/content/projects/task-manager.md src/content/projects/beautiful-weather.md src/content/projects/splitify.md public/images/splitify.webp public/images/ss/splitify.webp public/images/ss/weather.webp public/images/projects/dinos-adventure-levels.webp public/images/projects/dinos-adventure-boss.webp src/projects.ts src/assets/json/en/projects.json src/assets/json/hi/projects.json docs/project-page-questions.md src/__tests__/articles.spec.ts
@@ -437,15 +439,15 @@ The blog's documents change where the spec's **What this changes in the blog spe
 - Given the app's script is blocked, when `/` opens, then the page's text is visible within 5 seconds.
 - On the Hosting emulator: `/projects/flashcards` answers `200`; `/projects/flashcards.html` answers `301` to it; `/about` answers `301` to `/`; `/projects/nope` and `/does-not-exist` answer `404`; `/ads.txt` answers `200`.
 
-- [ ] **Step 1: Write the end-to-end tests** for each Acceptance case but the emulator's
-- [ ] **Step 2: Build, then run the new file**
+- [x] **Step 1: Write the end-to-end tests** for each Acceptance case but the emulator's
+- [x] **Step 2: Build, then run the new file**
 
 Run: `pnpm exec vite build && pnpm run test:e2e e2e/projects.spec.ts`
 Expected: PASS. Where one fails, fix the code it points at, not the test
 
-- [ ] **Step 3: Check the Hosting emulator** with `pnpm dlx firebase-tools@15.34.2 emulators:exec --only hosting --project demo-portfolio` and a request for each address in the last case
-- [ ] **Step 4: Update the blog's spec and plan, and the README**
-- [ ] **Step 5: Commit**
+- [x] **Step 3: Check the Hosting emulator** with `pnpm dlx firebase-tools@15.34.2 emulators:exec --only hosting --project demo-portfolio` and a request for each address in the last case
+- [x] **Step 4: Update the blog's spec and plan, and the README**
+- [x] **Step 5: Commit**
 
 ```bash
 git add e2e/projects.spec.ts e2e/site.spec.ts docs/specs/2026-11-03-blog.md docs/plans/2026-11-03-blog.md README.md
