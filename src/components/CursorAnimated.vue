@@ -35,7 +35,9 @@ onBeforeUnmount(() => document.removeEventListener('mousemove', follow));
 </script>
 
 <template>
-  <div v-if="enabled" aria-hidden="true">
+  <!-- Clipped to the page: the cursor stays where the mouse last was, and
+       must not make a shorter page scroll that far. -->
+  <div v-if="enabled" aria-hidden="true" class="cursor-layer">
     <div
       ref="ring"
       class="cursor-animated"
@@ -70,6 +72,13 @@ onBeforeUnmount(() => document.removeEventListener('mousemove', follow));
 </template>
 
 <style>
+.cursor-layer {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
 .cursor-animated,
 .cursor-tooltip {
   z-index: 200;

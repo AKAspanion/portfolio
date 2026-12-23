@@ -14,6 +14,7 @@ import { icons, projectIcon, socialBrand } from '@/icons';
 import { useUiStore } from '@/stores/ui';
 import { loadAds } from '@/util/ads';
 import { setHead } from '@/util/head';
+import { restoringScroll } from '@/util/pageSwap';
 import { findSection, focusSection } from '@/util/sections';
 import { homeHead } from '@/util/seo';
 
@@ -54,7 +55,9 @@ onMounted(() => {
     await nextTick();
     // Ads are requested only after the page content is on screen.
     loadAds();
-    const section = route.hash ? findSection(route.hash) : null;
+    // Coming back or reloading, the router keeps the reader where they were.
+    const section =
+      route.hash && !restoringScroll() ? findSection(route.hash) : null;
     if (section) {
       void goTo(section);
       focusSection(section);

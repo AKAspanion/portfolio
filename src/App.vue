@@ -10,6 +10,7 @@ import SocialLinks from '@/components/SocialLinks.vue';
 import SpanionLogo from '@/components/SpanionLogo.vue';
 import NavMenu from '@/views/NavMenu.vue';
 import { useUiStore } from '@/stores/ui';
+import { pageLeaving, pageShown } from '@/util/pageSwap';
 
 const ui = useUiStore();
 const { loaded, navMenu, scrollPos } = storeToRefs(ui);
@@ -67,7 +68,13 @@ watch(
       <ScrollProgress v-if="!rendering" :bottom="inset.top" :right="side" />
       <SocialLinks v-if="!rendering && !xs" :bottom="inset.top" :left="side" />
       <router-view v-slot="{ Component }">
-        <transition name="page" mode="out-in">
+        <!-- The router scrolls only once the new page is in: see pageSwap. -->
+        <transition
+          name="page"
+          mode="out-in"
+          @before-leave="pageLeaving"
+          @enter="pageShown"
+        >
           <component :is="Component" />
         </transition>
       </router-view>
@@ -76,6 +83,12 @@ watch(
 </template>
 
 <style>
+/* A page sliding in or out must not widen the document: a phone zooms out to
+   fit it, which moves the page being read. */
+.app-content {
+  overflow-x: clip;
+}
+
 .page-enter-active,
 .page-leave-active {
   transition: transform 0.9s cubic-bezier(1, 0, 0, 1);

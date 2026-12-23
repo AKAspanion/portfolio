@@ -113,6 +113,75 @@ test.describe('with JavaScript off', () => {
   });
 });
 
+/** An article's image takes its space before it arrives. */
+async function expectImageSpaceHeld(page: Page) {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route(/\/images\/projects\/[^/]+\.webp$/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  // The load event waits for the images.
+  await page.goto('/projects/dinos-adventure', {
+    waitUntil: 'domcontentloaded',
+  });
+  await expect(page.locator('html')).not.toHaveClass(/js-loading/);
+  const images = article(page).locator('img');
+  await expect(images).toHaveCount(2);
+  await expect(article(page).locator('p').last()).toBeVisible();
+
+  const heights = () =>
+    images.evaluateAll((all) =>
+      all.map((img) => Math.round(img.getBoundingClientRect().height)),
+    );
+  const loadedCount = () =>
+    images.evaluateAll(
+      (all) =>
+        all.filter((img) => (img as HTMLImageElement).naturalWidth > 0).length,
+    );
+  expect(await loadedCount()).toBe(0);
+  const before = await heights();
+
+  release();
+  for (const image of await images.all()) {
+    await image.scrollIntoViewIfNeeded();
+  }
+  await expect.poll(loadedCount).toBe(2);
+  expect(before).toEqual(await heights());
+  for (const height of before) expect(height).toBeGreaterThan(100);
+}
+
+test("an article's images hold their space before they load", async ({
+  page,
+}) => {
+  await watch(page);
+  await expectImageSpaceHeld(page);
+});
+
+test("an article's image that fails keeps its space", async ({ page }) => {
+  await watch(page);
+  await page.route(/\/images\/projects\/[^/]+\.webp$/, (route) =>
+    route.abort(),
+  );
+  await page.goto('/projects/dinos-adventure');
+  await expect(page.locator('html')).not.toHaveClass(/js-loading/);
+  await expect(article(page).locator('p').last()).toBeVisible();
+
+  for (const image of await article(page).locator('img').all()) {
+    const box = await image.boundingBox();
+    expect(box?.height).toBeGreaterThan(100);
+  }
+});
+
+test.describe('with JavaScript off, an image still to come', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('has its space held', async ({ page }) => {
+    await watch(page);
+    await expectImageSpaceHeld(page);
+  });
+});
+
 /** What a page's HTML says of itself before any script runs. */
 async function servedPage(page: Page, path: string) {
   const response = await page.request.get(path);
@@ -207,36 +276,72 @@ test('a project page asks for ads once, and not again on the next one', async ({
   expect(adRequests).toHaveLength(1);
 });
 
-test('a project page whose article fails to load asks for no ads', async ({
+/**
+ * Moves the running app to another address. The policy page has no link to a
+ * project page, and unlike the home page it asks for no ads.
+ */
+async function moveFromPolicy(page: Page, path: string) {
+  await page.goto('/privacy');
+  // The controls show once the app has started.
+  await expect(page.locator('.v-application')).not.toHaveClass(
+    /disable-cursor/,
+  );
+  await page.evaluate((to) => {
+    history.pushState(null, '', to);
+    dispatchEvent(new PopStateEvent('popstate'));
+  }, path);
+}
+
+test('a project page opened directly keeps its text when the article fails to load', async ({
   page,
 }) => {
-  const { adRequests } = await watch(page);
+  const { adRequests, errors } = await watch(page);
   await page.route(ARTICLE_CHUNK, (route) => route.abort());
   await page.goto('/projects/flashcards');
 
+  await expect
+    .poll(() => errors.join('\n'))
+    .toContain('dynamically imported module');
+  await expectReadable(page.getByRole('heading', { level: 1 }));
+  await expectReadable(article(page).locator('p').last());
+  await page.waitForTimeout(2_000);
+  await expectReadable(article(page).locator('p').last());
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  expect(adRequests).toHaveLength(0);
+});
+
+test('an article that fails on the way says so, and can be tried again', async ({
+  page,
+}) => {
+  const { adRequests, errors } = await watch(page);
+  const splitify = /\/assets\/splitify-[^/]+\.js$/;
+  await page.route(splitify, (route) => route.abort());
+  await moveFromPolicy(page, '/projects/splitify');
+
   await expect(page.getByRole('alert')).toContainText("This page didn't load.");
+  // The cause is logged, not only reported to the reader.
+  expect(errors.join('\n')).toContain('dynamically imported module');
   await page.waitForTimeout(2_000);
   expect(adRequests).toHaveLength(0);
+
+  await page.unroute(splitify);
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expectReadable(article(page).locator('p').last(), 10_000);
+  await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
 test('a project page asks for no ads before its article shows', async ({
   page,
 }) => {
   const { adRequests } = await watch(page);
-  // A direct load doesn't start the app until the article is in, so this
-  // starts on a page with no article and no ads, and moves to another.
-  await page.route(/\/assets\/splitify-[^/]+\.js$/, (route) => route.abort());
   let release = () => {};
   const held = new Promise<void>((resolve) => (release = resolve));
   await page.route(ARTICLE_CHUNK, async (route) => {
     await held;
     await route.continue();
   });
-  await page.goto('/projects/splitify');
+  await moveFromPolicy(page, '/projects/flashcards');
   test.skip(!(await adsConfigured(page)), 'build has no VITE_ADSENSE_CLIENT');
-  await expect(page.getByRole('alert')).toBeVisible();
-
-  await page.getByRole('link', { name: 'Flashcards', exact: true }).click();
   await expect(page).toHaveTitle(FLASHCARDS_TITLE);
   // Long enough for the page to have slid in without its article.
   await page.waitForTimeout(2_000);

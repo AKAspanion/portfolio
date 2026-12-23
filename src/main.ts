@@ -6,6 +6,7 @@ import i18n from './plugins/i18n';
 import { loadArticle } from './projects';
 import './styles/main.css';
 import { setHead } from './util/head';
+import { pageShown } from './util/pageSwap';
 import { homeHead } from './util/seo';
 import { installSmoothScroll } from './util/smoothScroll';
 
@@ -14,19 +15,28 @@ const { app, router } = createPortfolio(
 );
 
 const root = document.querySelector('#app');
-// index.html hides the page's HTML under this class until the app replaces it.
-const showPage = () => document.documentElement.classList.remove('js-loading');
+
+/** The page is in the document, whether the app put it there or the HTML did. */
+function showPage() {
+  // index.html hides the HTML under this class until the app replaces it.
+  document.documentElement.classList.remove('js-loading');
+  pageShown();
+}
 
 /**
  * A project page arrives with its article in the HTML. Fetching the article
- * before the app replaces that HTML keeps it from vanishing for a moment. If
- * this fails, the page tries again and says so.
+ * before the app replaces that HTML keeps it from vanishing for a moment.
  */
 async function preloadArticle() {
   const { name, params } = router.currentRoute.value;
-  if (name === 'project') {
-    await loadArticle(String(params.slug)).catch(() => undefined);
-  }
+  if (name === 'project') await loadArticle(String(params.slug));
+}
+
+/** Keeps the HTML the page came with; with none, mounts so it isn't blank. */
+function keepHtml(error: unknown) {
+  console.error(error);
+  if (root?.hasChildNodes()) showPage();
+  else start();
 }
 
 function start() {
@@ -44,16 +54,8 @@ installSmoothScroll();
 
 // Mount once the first route is resolved, so the page transition only plays
 // on later navigations and not on first load.
-// A failed first navigation is handled by router.onError. Mounting would empty
-// the page, so keep the HTML it came with; with none, mount so it isn't blank.
-void router.isReady().then(
-  async () => {
-    await preloadArticle();
-    start();
-  },
-  (error: unknown) => {
-    console.error(error);
-    if (root?.hasChildNodes()) showPage();
-    else start();
-  },
-);
+// Mounting without the view or its article would take away text the page
+// already shows. A failed first navigation is also seen by router.onError.
+void router
+  .isReady()
+  .then(() => preloadArticle().then(start, keepHtml), keepHtml);

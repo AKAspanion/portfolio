@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   computed,
+  nextTick,
   onBeforeUnmount,
   onMounted,
   onServerPrefetch,
@@ -18,6 +19,7 @@ import { findProject, loadArticle, projectPages } from '@/projects';
 import { useUiStore } from '@/stores/ui';
 import { loadAds } from '@/util/ads';
 import { setHead } from '@/util/head';
+import { holdPage } from '@/util/pageSwap';
 import { projectHead } from '@/util/seo';
 
 const { t } = useI18n();
@@ -48,21 +50,30 @@ const failed = ref(false);
 const failedOnServer = ref(false);
 /** Counts the requests, so that only the latest one is shown. */
 let request = 0;
+/** Lets the page count as whole again, once the article is in or given up. */
+let release = () => {};
 
 async function load(retrying = false) {
   const current = ++request;
   article.value = '';
   failed.value = false;
+  release();
+  // The router returns a reader to their place only on the whole page.
+  release = holdPage();
   try {
     const html = await loadArticle(slug.value);
     if (current === request) article.value = html;
-  } catch {
+  } catch (error) {
     if (current !== request) return;
+    console.error(error);
     failed.value = true;
     // A browser can remember that a file failed to load, and after a deploy
     // the file is gone: asking again isn't enough, so load the page afresh.
     if (retrying && navigator.onLine) window.location.reload();
   }
+  // After the article has rendered.
+  await nextTick();
+  if (current === request) release();
 }
 
 // The build renders each page to HTML, and waits for the article.
@@ -101,9 +112,6 @@ function describePage() {
 
 onMounted(() => {
   describePage();
-  // Coming from another page, start at the top; on a first load, leave the
-  // visitor where the browser put them.
-  if (ui.loaded) window.scrollTo(0, 0);
   ui.loaded = true;
 });
 
@@ -111,12 +119,12 @@ watch(routeSlug, (next) => {
   if (!next || next === slug.value) return;
   slug.value = next;
   describePage();
-  window.scrollTo(0, 0);
   void load();
 });
 
 onBeforeUnmount(() => {
   request++;
+  release();
   restoreHead?.();
 });
 </script>

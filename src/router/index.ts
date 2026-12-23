@@ -1,12 +1,15 @@
 import {
   createRouter,
+  START_LOCATION,
   type RouteRecordRaw,
   type Router,
   type RouterHistory,
+  type RouterScrollBehavior,
 } from 'vue-router';
 
 import { projectPages } from '@/projects';
 import { adsLoaded } from '@/util/ads';
+import { setRestoringScroll, whenPageShown } from '@/util/pageSwap';
 import HomeView from '@/views/HomeView.vue';
 
 // Addresses from older versions of the site redirect to the page that replaced
@@ -56,7 +59,7 @@ export const routes: RouteRecordRaw[] = [
 
 const RELOAD_KEY = 'chunk-reload';
 
-// Both guards reload the page, so only the browser needs them.
+// Both guards reload the page, so only the browser needs them (see makeRouter).
 function addReloadGuards(router: Router): void {
   // The AdSense script can't be removed from a page once loaded. If the
   // visitor goes back from the home page to a 404, load that page fresh so it
@@ -87,8 +90,46 @@ function addReloadGuards(router: Router): void {
   });
 }
 
+// Where the reader is left after a navigation. The browser's own restoring is
+// off once the router has one of these, so a reload is handled here too.
+const scrollBehavior: RouterScrollBehavior = async (to, from, saved) => {
+  setRestoringScroll(!!saved);
+  if (saved) {
+    // A shorter page than the one being left can't hold the position.
+    await whenPageShown({ whole: true });
+    return saved;
+  }
+  // A first load stays where the browser put it, and a move within a page,
+  // such as the logo's scroll back to the top, is left to the page.
+  if (from === START_LOCATION || to.path === from.path) return false;
+  // Not before the old page has slid away, or it would jump as it goes. The
+  // home page scrolls on to its section itself.
+  await whenPageShown();
+  return { left: 0, top: 0 };
+};
+
+/**
+ * The router saves the position for a reload on `pagehide`, too late for
+ * Chromium to keep it, so save it on `beforeunload` as well.
+ */
+function keepScrollForReload(): void {
+  window.addEventListener('beforeunload', () => {
+    if (!window.history.state) return;
+    window.history.replaceState(
+      {
+        ...window.history.state,
+        scroll: { left: window.scrollX, top: window.scrollY },
+      },
+      '',
+    );
+  });
+}
+
 export function makeRouter(history: RouterHistory): Router {
-  const router = createRouter({ history, routes });
-  if (!import.meta.env.SSR) addReloadGuards(router);
+  const router = createRouter({ history, routes, scrollBehavior });
+  if (!import.meta.env.SSR) {
+    addReloadGuards(router);
+    keepScrollForReload();
+  }
   return router;
 }

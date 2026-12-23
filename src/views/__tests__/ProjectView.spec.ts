@@ -6,6 +6,7 @@ import { projectPages } from '@/projects';
 import { makeRouter } from '@/router';
 import { useUiStore } from '@/stores/ui';
 import { mountWithApp } from '@/test/mount';
+import { pageShown, whenPageShown } from '@/util/pageSwap';
 
 import ProjectView from '../ProjectView.vue';
 
@@ -35,11 +36,19 @@ async function open(path = '/projects/flashcards') {
   return mounted;
 }
 
-const scrollTo = vi.fn();
+/** Whether the page says it is at its full height. */
+async function wholePageShown() {
+  let shown = false;
+  void whenPageShown({ whole: true }).then(() => (shown = true));
+  await flushPromises();
+  return shown;
+}
 
 beforeEach(() => {
   loadArticle.mockImplementation(article);
-  vi.spyOn(window, 'scrollTo').mockImplementation(scrollTo);
+  pageShown();
+  // A failed article is logged; the tests that fail one say so themselves.
+  vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 
 afterEach(() => {
@@ -148,7 +157,6 @@ describe('ProjectView', () => {
     expect(
       document.head.querySelectorAll('link[rel="canonical"]'),
     ).toHaveLength(1);
-    expect(scrollTo).toHaveBeenCalledWith(0, 0);
     wrapper.unmount();
     expect(document.title).toBe('Before');
   });
@@ -213,7 +221,26 @@ describe('ProjectView', () => {
     expect(wrapper.find('button').text()).toBe('Try again');
     expect(wrapper.find('h1').text()).toBe('Flashcards');
     expect(loadAds).not.toHaveBeenCalled();
+    expect(console.error).toHaveBeenCalledWith(new Error('offline'));
+    expect(await wholePageShown()).toBe(true);
     wrapper.unmount();
+  });
+
+  it('holds the page until its article has rendered', async () => {
+    let finish!: (html: string) => void;
+    loadArticle.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    const { wrapper } = await open();
+    expect(await wholePageShown()).toBe(false);
+    finish('<p>Here now.</p>');
+    expect(await wholePageShown()).toBe(true);
+    wrapper.unmount();
+  });
+
+  it('holds nothing for an article the visitor did not wait for', async () => {
+    loadArticle.mockReturnValue(new Promise(() => {}));
+    const { wrapper } = await open();
+    wrapper.unmount();
+    expect(await wholePageShown()).toBe(true);
   });
 
   it('tries again when asked', async () => {
