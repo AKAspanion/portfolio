@@ -2,8 +2,9 @@
 type: Decision
 title: Consent through Google, privacy policy at /privacy
 description: Ad consent is left to Google's own AdSense consent message; the privacy policy it points to lives at /privacy in English and Hindi and is not linked from the site.
-status: draft
+status: superseded
 generated: { by: claude-opus-5-5/ga-2.15.0, at: 2026-11-03T04:35:58Z }
+superseded_by: decisions/privacy-policy-linked-from-footer
 ---
 
 # Consent through Google, privacy policy at /privacy

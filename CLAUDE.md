@@ -111,83 +111,30 @@ Never configurable, whatever the project sets:
 
 _Generated from `knowledge/`. Do not edit by hand._
 
+_Sections other than project/ and apps/ are listed by folder. Follow `knowledge/index.md` into them._
+
+- [data/](knowledge/data/)
+- [decisions/](knowledge/decisions/)
+- [design-system/](knowledge/design-system/)
+- [domain/](knowledge/domain/)
+- [features/](knowledge/features/)
+- [findings/](knowledge/findings/)
+- [integrations/](knowledge/integrations/)
+- [operations/](knowledge/operations/)
+- [quality/](knowledge/quality/)
+- [questions/](knowledge/questions/)
+- [requirements/](knowledge/requirements/)
+- [risks/](knowledge/risks/)
+- [security/](knowledge/security/)
+
 ### apps
 
 - [spanion-portfolio (web)](knowledge/apps/spanion-portfolio.md) _(Application)_ — The portfolio web app at the repository root — Vue 3, Vite, Vuetify, Pinia, Vue Router and vue-i18n in TypeScript.
 
-### data
-
-- [Content model](knowledge/data/model.md) _(Data Model)_ — The portfolio's content — projects, experience, skills, nav items and social links — typed in src/content.ts and stored as JSON per locale, with images found by basename.
-
-### decisions
-
-- [Every deploy carries AdSense](knowledge/decisions/adsense-required-for-deploy.md) _(Decision)_ — A production deploy must have VITE_ADSENSE_CLIENT set; deploy.yml failing without it is intended. Leaving it empty is for local builds only.
-- [Blog posts are written in a TipTap editor and stored as JSON](knowledge/decisions/blog-editor-json.md) _(Decision)_ — Posts are written in a WYSIWYG TipTap editor and saved as its structured JSON, which the public page turns into HTML through the same fixed set of elements — never as stored HTML.
-- [Blog posts are managed in a Firebase-backed web manager](knowledge/decisions/blog-firebase-manager.md) _(Decision)_ — The blog's posts are written and published in a web manager on the live site, signed in with the owner's Google account only, and stored in Firestore with images in Firebase Storage.
-- [The blog owner is identified by a verified Google email in the security rules](knowledge/decisions/blog-owner-identity.md) _(Decision)_ — Only a verified Google sign-in with the owner's email may read drafts or write posts and images; the email is written into the Firestore and Storage rules, not looked up.
-- [Each blog post is written in one language](knowledge/decisions/blog-posts-single-language.md) _(Decision)_ — A post is written once, in English or Hindi, and shown as written whatever the site's language; the blog's own labels still follow the site language.
-- [A Cloud Function serves the blog's public pages to crawlers and link previews](knowledge/decisions/blog-seo-function.md) _(Decision)_ — /blog, /blog/:slug, /sitemap.xml and /blog/rss.xml go through a Cloud Function that fills the site's index.html with each page's tags, structured data and article, so bots that don't run JavaScript see real content.
-- [Consent through Google, privacy policy at /privacy](knowledge/decisions/consent-and-privacy-policy.md) _(Decision)_ — Ad consent is left to Google's own AdSense consent message; the privacy policy it points to lives at /privacy in English and Hindi and is not linked from the site.
-- [pnpm is the package manager](knowledge/decisions/pnpm.md) _(Decision)_ — The project installs and runs scripts with pnpm, locally and in CI and deploys, at the version pinned by packageManager; the dependency overrides live in pnpm-workspace.yaml.
-- [Component styles are scoped](knowledge/decisions/scoped-component-styles.md) _(Decision)_ — Single-file components use <style scoped> only; the existing global <style> blocks are debt to convert.
-
-### design-system
-
-- [Accessibility](knowledge/design-system/accessibility.md) _(Convention)_ — The accessibility rules the site follows — real links and buttons with labels, visible focus, inert backgrounds, reduced motion, decorative effects hidden — and the axe check that guards them.
-- [Components](knowledge/design-system/components.md) _(Component Inventory)_ — The site's own components and composables — the fixed page chrome, the animated cursor, and the hover and reveal effects — and where each is used.
-- [Design tokens](knowledge/design-system/tokens.md) _(Design Tokens)_ — The type scale and fonts in src/styles/main.css, and the light/dark greys that are written directly into components rather than kept as theme tokens.
-
-### domain
-
-- [Ads only on screens with content](knowledge/domain/ads-on-content-pages.md) _(Business Rule)_ — AdSense loads on the home page and on blog pages that show posts, only after their content has rendered — never on the intro, a 404, a redirect, an empty blog list or the blog manager.
-- [Ads only on screens with content](knowledge/domain/ads-only-with-content.md) _(Business Rule)_ — AdSense is loaded only on the home page after its content has rendered, never on the intro, a 404 or a redirect — to meet AdSense's publisher-content policy.
-- [English and Hindi stay in step](knowledge/domain/locale-parity.md) _(Business Rule)_ — Hindi must have exactly the English UI-string keys and the same number of content items, and every image, icon and link the content names must exist — enforced by unit tests.
-
-### features
-
-- [Navigation menu](knowledge/features/navigation-menu.md) _(Feature)_ — The full-screen menu opened from the hamburger button — jumps to a home section from any page, holds the theme and language toggles, and manages keyboard focus.
-- [Not-found page and old URLs](knowledge/features/not-found-and-redirects.md) _(Feature)_ — Old section URLs redirect to the home page, every other unknown path shows a noindex 404 page without ads, and a stale chunk after a deploy triggers one reload.
-- [Portfolio home page](knowledge/features/portfolio-home.md) _(Feature)_ — The one page a visitor reads — an intro, then projects, skills, experience and contact sections — with the intro delay, deep links by hash and hover previews.
-- [Privacy policy page](knowledge/features/privacy-policy.md) _(Feature)_ — The privacy policy at /privacy in English and Hindi, unlinked from the site and listed in the sitemap; while shown it names itself as canonical and requests no ads.
-- [Theme and language](knowledge/features/theme-and-language.md) _(Feature)_ — Light/dark theme and English/Hindi language, chosen in the menu, remembered per browser in localStorage, with the OS colour scheme as the first default.
-
-### integrations
-
-- [Firebase Hosting](knowledge/integrations/firebase-hosting.md) _(Integration)_ — Where the built site is served from — the project, the SPA rewrite, security headers and cache rules in firebase.json, and how deploys reach it.
-- [Google AdSense](knowledge/integrations/google-adsense.md) _(Integration)_ — Display ads on the home page — the build-time site tag, ads.txt and app-ads.txt from VITE_ADSENSE_CLIENT, and the script loaded on demand at runtime.
-
-### operations
-
-- [Environment](knowledge/operations/environment.md) _(Runbook)_ — The one build-time variable, VITE_ADSENSE_CLIENT, and the GitHub Actions variables and secret the deploy needs — where each is set and read.
-- [Run locally](knowledge/operations/run-locally.md) _(Runbook)_ — How to get the site running on a developer machine, preview the production build, and deploy by hand.
-
 ### project
 
-- [Architecture](knowledge/project/architecture.md) _(Architecture)_ — A static Vue 3 single-page app on Firebase Hosting with no backend — startup order, data flow from JSON to screen, and the build-time AdSense step.
+- [Architecture](knowledge/project/architecture.md) _(Architecture)_ — A static Vue 3 single-page app on Firebase Hosting with no backend, its public pages rendered to HTML at build time — startup order, data flow to screen, scrolling and the build steps.
 - [Conventions](knowledge/project/conventions.md) _(Conventions)_ — How code is written in this repository — file layout, naming, component style, error handling, tests, lint, git and the commands to run.
-- [Overview](knowledge/project/overview.md) _(Project Overview)_ — spanion.in — Ankit Kumar Pandit's single-page, English/Hindi portfolio site; what it shows and its parts.
-
-### quality
-
-- [CI and deploys](knowledge/quality/ci.md) _(Runbook)_ — GitHub Actions — checks and e2e on every pull request, the full suite then a Firebase deploy on every push to master, CodeQL, and Dependabot.
-- [Testing](knowledge/quality/testing.md) _(Test Strategy)_ — Vitest unit and component tests in jsdom, and a Playwright suite run against the production build on desktop and mobile with an axe accessibility check.
-
-### questions
-
-- [Does the site need ad consent?](knowledge/questions/ad-consent.md) _(Open Question)_ — AdSense loads on the home page with no cookie-consent banner or consent platform; is one needed for the site's visitors?
-- [Must every deploy carry AdSense?](knowledge/questions/adsense-required-to-deploy.md) _(Open Question)_ — deploy.yml refuses to deploy without VITE_ADSENSE_CLIENT, while the README and the build plugin treat it as optional ("leave empty for no ads").
-- [Scoped or global component styles?](knowledge/questions/scoped-vs-global-styles.md) _(Open Question)_ — Five single-file components use a global <style> block and seven use <style scoped>; which should new code follow?
-
-### requirements
-
-- [Personal blog](knowledge/requirements/blog.md) _(Requirement)_ — A public blog at /blog — a list and a page per post — and a Google-signed-in manager at /blog/manage where the owner writes, publishes and deletes posts with images.
-
-### risks
-
-- [Technical debt](knowledge/risks/debt.md) _(Technical Debt)_ — Known rough edges worth fixing — colours scattered through templates, a service-worker tombstone to keep, a hard-coded email, and inconsistent style scoping.
-
-### security
-
-- [Data protection](knowledge/security/data-protection.md) _(Security)_ — The site has no accounts and collects nothing; what it stores in the browser, the HTTP security headers Firebase sends, and how outbound links and URL input are handled.
+- [Overview](knowledge/project/overview.md) _(Project Overview)_ — spanion.in — Ankit Kumar Pandit's portfolio site, an English/Hindi home page and English project pages; what it shows and its parts.
 
 <!-- OKF-KNOWLEDGE-MAP:END -->

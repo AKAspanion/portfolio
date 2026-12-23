@@ -22,14 +22,17 @@ verified: human:ankitp@geekyants.com
 - Components use `<script setup lang="ts">` with typed `defineProps`, as in `src/components/HoverText.vue`.
 - Visible text comes from i18n keys (`t('…')`), with both `src/assets/i18n/en/lang.json` and `src/assets/i18n/hi/lang.json` updated together ([[domain/locale-parity]]).
 - Icons are SVG paths imported one by one from `@mdi/js` in `src/icons.ts`, never the whole icon font.
-- Build-time code lives in `build/`, as in `build/adsense.ts`.
+- Build-time code lives in `build/`, as in `build/adsense.ts`. It can't import from `src/`: the build config is a separate TypeScript project.
+- Long text goes in Markdown under `src/content/`, not in the JSON content files, as the project articles do ([[features/project-pages]]).
+- Code that runs while a page renders guards browser access with `import.meta.env.SSR` or moves it to `onMounted` ([[decisions/prerendered-pages]]).
 - Component styles are `<style scoped>`, as in `src/views/HomeView.vue`; site-wide rules go in `src/styles/main.css` ([[decisions/scoped-component-styles]]).
 
 ## Error handling
 
 - Browser storage access is wrapped in try/catch and failures are ignored, as in `src/util/preferences.ts`.
 - Input from the URL is decoded defensively and looked up by id, never used as a selector, as in `src/util/sections.ts`.
-- Router failures are handled in `router.onError` in `src/router/index.ts`. The one `console.error` logs a failed first navigation, in `src/main.ts`.
+- Router failures are handled in `router.onError` in `src/router/index.ts`.
+- A caught load failure is logged with `console.error`, so its cause isn't lost: a failed first navigation or article preload in `src/main.ts`, and a failed article in `src/views/ProjectView.vue`.
 
 ## Tests
 
@@ -55,7 +58,13 @@ verified: human:ankitp@geekyants.com
 
 The policy's `checks.commands.typecheck`, `checks.commands.lint`, `checks.commands.lint-fix`, `checks.commands.format-check`, `checks.commands.test` and `checks.commands.e2e` (shown by `ga.mjs workflow show`) come from `scripts` in `package.json`; e2e builds first because Playwright serves `dist/` (`playwright.config.ts`, `.github/workflows/ci.yml`).
 
+## History
+
+- 2026-12-23: was one `console.error` in the whole app; now each caught load failure is logged, because a failed article was swallowed and its cause lost.
+
 ## Sources
+
+- `src/views/ProjectView.vue`
 
 - `./eslint.config.ts`
 - `./.prettierrc.json`

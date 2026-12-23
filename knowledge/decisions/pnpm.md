@@ -28,6 +28,7 @@ Decided by the developer, in chat, on 2026-11-04.
 
 - Commands in the README, the ga check commands (`.ga/config.json`) and the runbooks use `pnpm` and `pnpm exec`, not `npm` and `npx`.
 - The runtime audit in CI is `pnpm audit --prod --audit-level moderate`.
+- `pnpm dlx` run inside the project applies the overrides to the tool it fetches too. The forced `minimatch` crashes `firebase-tools` when its Hosting emulator serves a request (`TypeError: minimatch is not a function`), so the emulator is run from a folder outside the project ([[integrations/firebase-hosting]]). From reading the installed code, not from running it, the same is expected of packaging functions. `scripts.deploy` in `package.json` also runs `firebase-tools` through `pnpm dlx` inside the project; whether a Hosting-only deploy by hand hits it was not run.
 
 ## Sources
 

@@ -19,6 +19,8 @@ Any change to the site's text or content is made in both locales:
 - Every social link has an `https://` URL whose domain has a brand icon in `src/icons.ts`.
 - Every nav item points at a section that exists on the home page.
 
+The project pages' articles and facts are outside this rule: they are English only, held in Markdown and `src/projects.ts`, not in the content lists ([[features/project-pages]]). Their labels, the about section, the project cards and the menu are inside it.
+
 The file-to-image conventions behind these checks are in [[data/model]].
 
 ## Where it is enforced
@@ -27,8 +29,13 @@ The file-to-image conventions behind these checks are in [[data/model]].
 
 The nav-item check compares against a list of section ids written in that test, not against `src/views/HomeView.vue`: a new home page section must be added to that list too, and a section renamed on the page is not caught.
 
+## History
+
+- 2026-12-23: covered all the site's text; now project articles and facts are English only and outside it, because the developer approved English-only project pages. See [Project pages with real content](../requirements/project-pages.md).
+
 ## Sources
 
+- `src/projects.ts`
 - `src/__tests__/content.spec.ts`
 - `src/content.ts`
 - `src/icons.ts`

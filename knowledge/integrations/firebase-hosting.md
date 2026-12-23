@@ -1,7 +1,7 @@
 ---
 type: Integration
 title: Firebase Hosting
-description: Where the built site is served from — the project, the SPA rewrite, security headers and cache rules in firebase.json, and how deploys reach it.
+description: Where the built site is served from — the project, clean URLs, redirects and a real 404, security headers and cache rules in firebase.json, how deploys reach it and how to check it locally.
 generated: { by: claude-opus-5-5/ga-2.15.0, at: 2026-11-02T19:13:09Z }
 verified: human:ankitp@geekyants.com
 ---
@@ -14,11 +14,25 @@ Serving `dist/` as the production site at spanion.in and at the project's `.web.
 
 ## Configuration
 
-- **Project:** the default project in `.firebaserc`; CI uses the `FIREBASE_PROJECT_ID` variable ([[quality/ci]]).
+- **Project:** the default project in `.firebaserc`; CI uses the FIREBASE_PROJECT_ID variable ([[quality/ci]]).
 - **What is served:** `hosting.public` in `firebase.json` is `dist`; dotfiles and `node_modules` are ignored.
-- **SPA rewrite:** every path that isn't a file is served `index.html`, so client routes work on reload. This is also why unknown paths return 200 and the 404 page marks itself `noindex` ([[features/not-found-and-redirects]]).
+- **One file per page:** `cleanUrls` is on and trailing slashes off, so `/projects/:slug` serves that project's HTML file. There is no catch-all rewrite: an unknown path gets `404.html` with status 404 ([[features/not-found-and-redirects]]).
+- **Redirects:** each old address in `legacyPaths` is a `301` in `firebase.json`; `src/__tests__/hosting.spec.ts` keeps the two equal.
 - **Headers:** security headers on every path ([[security/data-protection]]) and `Cache-Control` rules per path. The reason for `no-cache` on the HTML is in commit `28afb4f`: `index.html` had been cached for an hour while deploys removed the old JavaScript. Hashed files under `/assets/` are cached as immutable; `/images/` for a shorter time.
-- **Deploying:** `deploy.yml` on every push to `master`, using `FirebaseExtended/action-hosting-deploy` with the `FIREBASE_SERVICE_ACCOUNT` secret; or by hand with `pnpm run deploy` (`scripts.deploy` in `package.json`), which builds and runs `firebase-tools` at a pinned version.
+- **Deploying:** `deploy.yml` on every push to `master`, using `FirebaseExtended/action-hosting-deploy` with the FIREBASE_SERVICE_ACCOUNT secret; or by hand with `pnpm run deploy` (`scripts.deploy` in `package.json`), which builds and runs `firebase-tools` at a pinned version.
+
+## Checking it locally
+
+`vite preview` applies none of `firebase.json`, so redirects, clean URLs and the 404 status need the Hosting emulator. Run inside the project it starts and then crashes on the first request, because `pnpm dlx` applies the project's overrides to it ([[decisions/pnpm]]). Run it from an empty folder outside the project, after a build:
+
+```sh
+pnpm -C <empty folder> --config.dlx-cache-max-age=0 dlx firebase-tools@<version in scripts.deploy> emulators:exec --only hosting --project demo-portfolio --config <repository>/firebase.json "<request script>"
+```
+
+Its limits:
+
+- macOS holds port 5000, so the emulator listens on another port (5002 when this was checked).
+- A path with a broken escape, such as `/projects/%E0`, crashes the emulator. What production Hosting answers there has not been checked.
 
 ## Failure modes
 
@@ -26,12 +40,19 @@ Serving `dist/` as the production site at spanion.in and at the project's `.web.
 - **Old service worker.** An earlier version registered a caching service worker; `public/sw.js` now replaces it with one that clears its caches and unregisters itself. Its comment says to keep it at that URL until old visitors have cycled out ([[risks/debt]]).
 - **Missing deploy settings** stop the deploy job with an error naming them.
 
+## History
+
+- 2026-12-23: every path that wasn't a file was served `index.html` with status 200; now each public page is its own file with clean URLs, old addresses redirect with a `301` and unknown paths answer 404, because AdSense rejected the site and crawlers saw no content. See [Public pages are rendered to HTML at build time](../decisions/prerendered-pages.md).
+
 ## Sources
 
 - `firebase.json`
 - `.firebaserc`
 - `package.json`
+- `pnpm-workspace.yaml`
 - `README.md`
 - `public/sw.js`
 - `.github/workflows/deploy.yml`
 - `src/router/index.ts`
+- `src/__tests__/hosting.spec.ts`
+- `build/prerender.ts`

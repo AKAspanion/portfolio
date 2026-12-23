@@ -22,4 +22,5 @@ Start with the [Overview](project/overview.md).
 - [Quality](quality/index.md)
 - [Decisions](decisions/index.md)
 - [Risks](risks/index.md)
+- [Findings](findings/index.md)
 - [Questions](questions/index.md)
