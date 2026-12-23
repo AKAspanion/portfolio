@@ -86,7 +86,8 @@ function addReloadGuards(router: Router): void {
     } catch {
       return;
     }
-    window.location.assign(to.fullPath);
+    // The visitor chose the path, and "//host/..." alone would leave the site.
+    window.location.assign(window.location.origin + to.fullPath);
   });
 }
 

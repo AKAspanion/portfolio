@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createMemoryHistory } from 'vue-router';
 
 import { legacyPaths, makeRouter } from '@/router';
@@ -39,6 +39,35 @@ describe('router', () => {
     const route = await visit('/privacy');
     expect(route.name).toBe('privacy');
     expect(route.path).toBe('/privacy');
+  });
+
+  // The visitor chooses the path, and a browser reads "//host" as another host.
+  it.each([
+    '//evil.example/x',
+    '///evil.example',
+    '/\\evil.example/x',
+    '/privacy?from=1#top',
+  ])('reloads %s on this site when its code is gone', async (path) => {
+    const assign = vi.fn();
+    vi.stubGlobal('location', { origin: 'https://spanion.in', assign });
+    sessionStorage.clear();
+    // The router warns of the extra slashes, which is what is under test.
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const router = makeRouter(createMemoryHistory());
+    router.beforeEach(() => {
+      throw new Error('Failed to fetch dynamically imported module');
+    });
+
+    await expect(router.push(path)).rejects.toThrow();
+
+    expect(assign).toHaveBeenCalledOnce();
+    const target = new URL(String(assign.mock.calls[0]?.[0]), location.origin);
+    expect(target.origin).toBe('https://spanion.in');
+    expect(target.pathname).toContain(
+      path.startsWith('/p') ? 'privacy' : 'evil',
+    );
+    vi.unstubAllGlobals();
+    warn.mockRestore();
   });
 
   it.each([
