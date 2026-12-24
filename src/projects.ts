@@ -163,13 +163,18 @@ export function findProject(slug: string): ProjectPage | undefined {
 
 // One chunk per article, fetched when its page is opened. build/markdown.ts
 // turns each file into HTML, so the files hold the only HTML shown with v-html.
-const articles = import.meta.glob<string>('./content/projects/*.md', {
-  import: 'default',
-});
+const articles = new Map(
+  Object.entries(
+    import.meta.glob<string>('./content/projects/*.md', { import: 'default' }),
+  ),
+);
 
 /** The article's HTML. */
 export async function loadArticle(slug: string): Promise<string> {
-  const load = articles[`./content/projects/${slug}.md`];
-  if (!load) throw new Error(`No article for the project "${slug}"`);
+  const load = articles.get(`./content/projects/${slug}.md`);
+  // The slug comes from the address, so only a loader from the map may run.
+  if (typeof load !== 'function') {
+    throw new Error(`No article for the project "${slug}"`);
+  }
   return load();
 }

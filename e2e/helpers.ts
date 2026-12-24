@@ -1,12 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 
-export const AD_HOST = 'pagead2.googlesyndication.com';
 const AD_SCRIPT = /^https:\/\/pagead2\.googlesyndication\.com\//;
 
-/** Errors caused by the blocked AdSense request are expected. */
+/** The browser reports each blocked AdSense request as ERR_FAILED: expected. */
 export const unexpected = (errors: string[]) =>
-  errors.filter((e) => !e.includes(AD_HOST) && !e.includes('ERR_FAILED'));
+  errors.filter((e) => !e.includes('ERR_FAILED'));
 
 /** Records page errors and blocks (but counts) AdSense requests. */
 export async function watch(page: Page) {
