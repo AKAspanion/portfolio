@@ -19,7 +19,7 @@ verified: human:ankitp@geekyants.com
 1. `pnpm install`.
 2. `cp .env.example .env`, and set `VITE_ADSENSE_CLIENT` only if you want the AdSense tag in builds ([[operations/environment]]). Dev builds never load ads.
 3. `pnpm run dev` starts Vite's dev server with hot reload, on Vite's default port (no port is set in `vite.config.ts`).
-4. To see the production build: `pnpm run build`, then `pnpm run preview` (its port is in `scripts.preview` in `package.json`).
+4. To see the production build: `pnpm run build`, then `pnpm run preview` (its port is in `scripts.preview` in `package.json`). The build writes each public page's HTML; the dev server doesn't, and neither server applies Hosting's redirects or 404 ([[integrations/firebase-hosting]]).
 5. Checks and tests: see [[quality/testing]]; the commands are the policy's `checks.commands.*` ([[project/conventions]]).
 6. Deploying normally happens from CI ([[quality/ci]]); `pnpm run deploy` builds and deploys from your machine.
 

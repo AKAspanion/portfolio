@@ -3,6 +3,7 @@
     "name": "UI NEUMORPHISM",
     "img": "neu",
     "link": "https://akaspanion.github.io/ui-neumorphism/",
+    "page": "ui-neumorphism",
     "icons": [
       {
         "name": "React",
@@ -19,7 +20,8 @@
   {
     "name": "DINO'S ADVENTURE",
     "img": "dino",
-    "link": "https://akaspanion.github.io/platformer-game/",
+    "link": "https://dino.spanion.in",
+    "page": "dinos-adventure",
     "icons": [
       {
         "name": "JavaScript",
@@ -41,7 +43,8 @@
   {
     "name": "FLASH CARDS",
     "img": "fc",
-    "link": "https://spanion-flash-cards.web.app/",
+    "link": "https://flashcards.spanion.in",
+    "page": "flashcards",
     "icons": [
       {
         "name": "Vue",
@@ -68,7 +71,8 @@
   {
     "name": "TASK MANAGER",
     "img": "task",
-    "link": "https://spanion-todo.web.app/",
+    "link": "https://todo.spanion.in",
+    "page": "task-manager",
     "icons": [
       {
         "name": "Vue",
@@ -90,7 +94,8 @@
   {
     "name": "BEAUTIFUL WEATHER",
     "img": "weather",
-    "link": "https://play.google.com/store/apps/details?id=spanion.flutterweather.xyz",
+    "link": "https://play.google.com/store/apps/details?id=in.spanion.weather",
+    "page": "beautiful-weather",
     "icons": [
       {
         "name": "Flutter",
@@ -105,9 +110,27 @@
     ]
   },
   {
+    "name": "SPLITIFY",
+    "img": "splitify",
+    "link": "https://splitify.spanion.in",
+    "page": "splitify",
+    "icons": [
+      {
+        "name": "React",
+        "icon": "react",
+        "color": "#61DAFB"
+      },
+      {
+        "name": "Firebase",
+        "icon": "firebase",
+        "color": "#FFCA28"
+      }
+    ]
+  },
+  {
     "name": "GROCERY APP PROTOTYPE",
     "img": "grocery",
-    "link": "https://expo.io/@spanion/projects/react-native-grocery",
+    "link": "https://github.com/AKAspanion/react-native-grocery",
     "icons": [
       {
         "name": "React Native",
@@ -187,7 +210,7 @@
   {
     "name": "VIDEO CHAT ROOM",
     "img": "chat",
-    "link": "https://spanion-video-chat.herokuapp.com/",
+    "link": "https://spanion-video-chat.onrender.com/",
     "icons": [
       {
         "name": "Node",

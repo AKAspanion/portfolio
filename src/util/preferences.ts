@@ -18,7 +18,10 @@ function write(key: string, value: string): void {
   }
 }
 
+// The build renders pages in Node, which has no saved choice or colour scheme:
+// it gets the defaults.
 export function initialTheme(): 'light' | 'dark' {
+  if (import.meta.env.SSR) return 'light';
   const saved = read('dark');
   if (saved === 'true') return 'dark';
   if (saved === 'false') return 'light';
@@ -32,6 +35,7 @@ export function saveTheme(theme: 'light' | 'dark'): void {
 }
 
 export function initialLocale(): Locale {
+  if (import.meta.env.SSR) return 'en';
   // Older versions stored the locale JSON-encoded ("\"hi\"").
   return read('lang')?.replaceAll('"', '') === 'hi' ? 'hi' : 'en';
 }

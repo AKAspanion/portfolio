@@ -10,7 +10,10 @@ const { smAndUp } = useDisplay();
 const theme = useTheme();
 
 // Only devices with a precise pointer get the custom cursor.
-const finePointer = window.matchMedia?.('(pointer: fine)').matches ?? true;
+// The build renders without a window, and without the cursor.
+const finePointer =
+  !import.meta.env.SSR &&
+  (window.matchMedia?.('(pointer: fine)').matches ?? true);
 const enabled = computed(() => finePointer && smAndUp.value);
 const hasTooltip = computed(
   () => !!cursor.value.tooltip || !!cursor.value.link,
@@ -32,7 +35,9 @@ onBeforeUnmount(() => document.removeEventListener('mousemove', follow));
 </script>
 
 <template>
-  <div v-if="enabled" aria-hidden="true">
+  <!-- Clipped to the page: the cursor stays where the mouse last was, and
+       must not make a shorter page scroll that far. -->
+  <div v-if="enabled" aria-hidden="true" class="cursor-layer">
     <div
       ref="ring"
       class="cursor-animated"
@@ -67,6 +72,13 @@ onBeforeUnmount(() => document.removeEventListener('mousemove', follow));
 </template>
 
 <style>
+.cursor-layer {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
 .cursor-animated,
 .cursor-tooltip {
   z-index: 200;

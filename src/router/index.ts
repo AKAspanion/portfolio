@@ -1,27 +1,50 @@
 import {
   createRouter,
-  createWebHistory,
+  START_LOCATION,
   type RouteRecordRaw,
+  type Router,
+  type RouterHistory,
+  type RouterScrollBehavior,
 } from 'vue-router';
 
+import { projectPages } from '@/projects';
 import { adsLoaded } from '@/util/ads';
+import { setRestoringScroll, whenPageShown } from '@/util/pageSwap';
 import HomeView from '@/views/HomeView.vue';
 
-// The whole portfolio lives on the home page. Older section URLs redirect
-// there so they never render an empty or under-construction screen.
-export const legacyPaths = [
-  '/home',
-  '/about',
-  '/experience',
-  '/projects',
-  '/projects/:id',
-  '/contact',
-  '/exp',
-];
+// Addresses from older versions of the site redirect to the page that replaced
+// them, so they never render an empty or under-construction screen.
+export const legacyPaths: Record<string, string> = {
+  '/home': '/',
+  '/about': '/',
+  '/experience': '/',
+  '/projects': '/',
+  '/contact': '/',
+  '/exp': '/',
+  '/projects/ui-nuemorphism': '/projects/ui-neumorphism',
+  '/projects/flash-cards': '/projects/flashcards',
+  '/projects/lens-n-light': '/',
+  '/projects/notes-app': '/',
+  '/projects/feature-phone': '/',
+  '/projects/video-chat-room': '/',
+  '/projects/snake-game': '/',
+  '/projects/dog-training-startup': '/',
+};
 
 export const routes: RouteRecordRaw[] = [
   { path: '/', name: 'home', component: HomeView },
-  ...legacyPaths.map((path) => ({ path, redirect: '/' })),
+  ...Object.entries(legacyPaths).map(([path, redirect]) => ({
+    path,
+    redirect,
+  })),
+  // Matches only the projects that have a page, in exactly their spelling, so
+  // every other address falls through to the 404.
+  {
+    path: `/projects/:slug(${projectPages.map((page) => page.slug).join('|')})`,
+    name: 'project',
+    component: () => import('@/views/ProjectView.vue'),
+    sensitive: true,
+  },
   {
     path: '/privacy',
     name: 'privacy',
@@ -34,38 +57,80 @@ export const routes: RouteRecordRaw[] = [
   },
 ];
 
-const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
-  routes,
-});
-
-// The AdSense script can't be removed from a page once loaded. If the visitor
-// goes back from the home page to a 404, load that page fresh so it carries
-// no ads.
-router.afterEach((to, from, failure) => {
-  if (!failure && to.name === 'not-found' && from.name && adsLoaded()) {
-    window.location.reload();
-  }
-});
-
-// After a deploy, an open tab may ask for code chunks that no longer exist.
-// Reload once to pick up the new version.
 const RELOAD_KEY = 'chunk-reload';
-router.onError((error: unknown, to) => {
-  const message = error instanceof Error ? error.message : String(error);
-  if (
-    !/dynamically imported module|Importing a module script failed/i.test(
-      message,
-    )
-  )
-    return;
-  try {
-    if (sessionStorage.getItem(RELOAD_KEY) === to.fullPath) return;
-    sessionStorage.setItem(RELOAD_KEY, to.fullPath);
-  } catch {
-    return;
-  }
-  window.location.assign(to.fullPath);
-});
 
-export default router;
+// Both guards reload the page, so only the browser needs them (see makeRouter).
+function addReloadGuards(router: Router): void {
+  // The AdSense script can't be removed from a page once loaded. If the
+  // visitor goes back from the home page to a 404, load that page fresh so it
+  // carries no ads.
+  router.afterEach((to, from, failure) => {
+    if (!failure && to.name === 'not-found' && from.name && adsLoaded()) {
+      window.location.reload();
+    }
+  });
+
+  // After a deploy, an open tab may ask for code chunks that no longer exist.
+  // Reload once to pick up the new version.
+  router.onError((error: unknown, to) => {
+    const message = error instanceof Error ? error.message : String(error);
+    if (
+      !/dynamically imported module|Importing a module script failed/i.test(
+        message,
+      )
+    )
+      return;
+    try {
+      if (sessionStorage.getItem(RELOAD_KEY) === to.fullPath) return;
+      sessionStorage.setItem(RELOAD_KEY, to.fullPath);
+    } catch {
+      return;
+    }
+    // The visitor chose the path, and "//host/..." alone would leave the site.
+    window.location.assign(window.location.origin + to.fullPath);
+  });
+}
+
+// Where the reader is left after a navigation. The browser's own restoring is
+// off once the router has one of these, so a reload is handled here too.
+const scrollBehavior: RouterScrollBehavior = async (to, from, saved) => {
+  setRestoringScroll(!!saved);
+  if (saved) {
+    // A shorter page than the one being left can't hold the position.
+    await whenPageShown({ whole: true });
+    return saved;
+  }
+  // A first load stays where the browser put it, and a move within a page,
+  // such as the logo's scroll back to the top, is left to the page.
+  if (from === START_LOCATION || to.path === from.path) return false;
+  // Not before the old page has slid away, or it would jump as it goes. The
+  // home page scrolls on to its section itself.
+  await whenPageShown();
+  return { left: 0, top: 0 };
+};
+
+/**
+ * The router saves the position for a reload on `pagehide`, too late for
+ * Chromium to keep it, so save it on `beforeunload` as well.
+ */
+function keepScrollForReload(): void {
+  window.addEventListener('beforeunload', () => {
+    if (!window.history.state) return;
+    window.history.replaceState(
+      {
+        ...window.history.state,
+        scroll: { left: window.scrollX, top: window.scrollY },
+      },
+      '',
+    );
+  });
+}
+
+export function makeRouter(history: RouterHistory): Router {
+  const router = createRouter({ history, routes, scrollBehavior });
+  if (!import.meta.env.SSR) {
+    addReloadGuards(router);
+    keepScrollForReload();
+  }
+  return router;
+}

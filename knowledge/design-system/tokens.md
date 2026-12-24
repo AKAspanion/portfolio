@@ -13,7 +13,7 @@ verified: human:ankitp@geekyants.com
 There is no colour token file. The palette is a set of Material greys per theme, written as hex values where they are used:
 
 - Page and section backgrounds: `.v-theme--light` / `.v-theme--dark` rules in `src/styles/main.css` and the scoped styles of `src/views/HomeView.vue`.
-- Foreground and control colours: inline `:style` bindings that pick a value from `theme.current.value.dark`, in `HomeView.vue`, `NotFound.vue`, `NavMenu.vue`, `MenuHamburger.vue`, `SpanionLogo.vue`, `ScrollProgress.vue` and `SocialLinks.vue`.
+- Foreground and control colours: inline `:style` bindings that pick a value from `theme.current.value.dark`, in `HomeView.vue`, `ProjectView.vue`, `PrivacyPolicy.vue`, `NotFound.vue`, `NavMenu.vue`, `MenuHamburger.vue`, `SpanionLogo.vue`, `ScrollProgress.vue` and `SocialLinks.vue`.
 - The phone top bar's fallback colours in `src/App.vue`.
 - Brand colours of social profiles in `socialBrands` in `src/icons.ts`, and of project tags in `projects.json`.
 
@@ -35,6 +35,8 @@ Spacing uses Vuetify's utility classes (`pa-*`, `pt-*`, `my-*`). Page padding is
 - `src/icons.ts`
 - `src/App.vue`
 - `src/views/HomeView.vue`
+- `src/views/ProjectView.vue`
+- `src/views/PrivacyPolicy.vue`
 - `src/views/NotFound.vue`
 - `src/views/NavMenu.vue`
 - `src/components/MenuHamburger.vue`

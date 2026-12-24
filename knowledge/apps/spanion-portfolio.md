@@ -10,39 +10,47 @@ verified: human:ankitp@geekyants.com
 
 ## Role
 
-The only application: the static single-page site at spanion.in. See [[project/overview]] for what it shows and [[project/architecture]] for how it starts and where data comes from.
+The only application: the static site at spanion.in. See [[project/overview]] for what it shows and [[project/architecture]] for how it starts and where data comes from.
 
 ## Stack
 
-Vue 3 with `<script setup>` and TypeScript, built by Vite; Vuetify for layout, theming and icons (`vite-plugin-vuetify` auto-imports components); Pinia for UI state; Vue Router with HTML5 history; vue-i18n in composition mode. Versions are in `package.json`; the Node version is in `.nvmrc` and `engines.node` in `package.json`.
+Vue 3 with `<script setup>` and TypeScript, built by Vite; Vuetify for layout, theming and icons (`vite-plugin-vuetify` auto-imports components); Pinia for UI state; Vue Router with HTML5 history; vue-i18n in composition mode; `markdown-it` at build time only. Versions are in `package.json`; the Node version is in `.nvmrc` and `engines.node` in `package.json`.
 
 ## Entry points
 
-- `index.html` — page metadata (title, description, canonical, Open Graph, JSON-LD `Person`), the fonts, and the `<noscript>` fallback; loads `src/main.ts`.
-- `src/main.ts` — creates and mounts the app.
+- `index.html` — the shell: the fonts, the script that hides the served HTML while the app loads, and a head the build and the app replace ([[findings/index-html-head-is-overwritten]]); loads `src/main.ts`.
+- `src/main.ts` — creates the app with `createPortfolio()` (`src/app.ts`) and mounts it.
+- `src/entry-server.ts` — renders one public page to HTML for the build.
 - `src/App.vue` — the page shell.
-- `vite.config.ts` — plugins (`vue`, `vuetify`, `adsense`) and the `@` alias.
+- `vite.config.ts` — plugins (`vue`, `vuetify`, `adsense`, `markdown`, `prerender`) and the `@` alias.
 - The dev server port is Vite's default; the preview port is set in `scripts.preview` in `package.json` and in `PORT` in `playwright.config.ts`.
 
 ## Screens and routes
 
-Routes are defined in `src/router/index.ts`: `/` (`home`, `HomeView`), `/privacy` (`privacy`, `PrivacyPolicy`, [[features/privacy-policy]]), the redirects in `legacyPaths`, and the `not-found` catch-all. The pages are `src/views/HomeView.vue`, `src/views/PrivacyPolicy.vue` and `src/views/NotFound.vue`; `src/views/NavMenu.vue` is an overlay shown on every page.
+Routes are defined in `src/router/index.ts`: `/` (`home`, `HomeView`), `/projects/:slug` (`project`, `ProjectView`, [[features/project-pages]]), `/privacy` (`privacy`, `PrivacyPolicy`, [[features/privacy-policy]]), the redirects in `legacyPaths`, and the `not-found` catch-all. The pages are in `src/views/`; `src/views/NavMenu.vue` is an overlay shown on every page.
 
 ## Depends on
 
-- [[integrations/google-adsense]] — ads on the home page.
+- [[integrations/google-adsense]] — ads on the home page and the project pages.
 - [[integrations/firebase-hosting]] — where it is served from.
 - Google Fonts (Roboto, Rubik), linked from `index.html`.
+
+## History
+
+- 2026-12-23: was a single page with a `<noscript>` fallback; now project pages exist and each public page is rendered to HTML at build time, because AdSense rejected the site. See [Public pages are rendered to HTML at build time](../decisions/prerendered-pages.md).
 
 ## Sources
 
 - `package.json`
 - `.nvmrc`
 - `index.html`
+- `src/app.ts`
 - `src/main.ts`
+- `src/entry-server.ts`
 - `src/App.vue`
 - `src/router/index.ts`
 - `src/views/HomeView.vue`
+- `src/views/ProjectView.vue`
 - `src/views/PrivacyPolicy.vue`
 - `src/views/NotFound.vue`
 - `src/views/NavMenu.vue`

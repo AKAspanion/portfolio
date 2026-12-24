@@ -1,0 +1,66 @@
+---
+type: Feature
+title: Project pages
+description: A page per project at /projects/:slug with its facts, links, screenshot and an English article taken only from the project's repository; the visitor's language changes only the labels.
+status: draft
+work_item: tmp-project-pages
+generated: { by: claude-code/claude-sonnet-5-6, at: 2026-12-23T06:55:27Z }
+---
+
+# Project pages
+
+## What it does
+
+Each of six projects has a page of its own, so the site carries substantial content ([[requirements/project-pages]]). Top to bottom: the name, a one-line summary and a screenshot; year, status and technologies; links to the live site, source, store or package; the article; "More projects", with the other five and a link back to the home page's project grid; and the footer.
+
+## Screens and routes
+
+- `/projects/:slug` (route `project`, `src/views/ProjectView.vue`) matches only the slugs in `projectPages`, case included. Anything else is the 404 page ([[features/not-found-and-redirects]]).
+- The home page's card for each of these projects links to its page, in the same tab ([[features/portfolio-home]]).
+
+## Where the text and facts live
+
+- Facts: `projectPages` in `src/projects.ts`.
+- Articles: `src/content/projects/<slug>.md`, in Markdown, so the owner can edit them without touching code. `build/markdown.ts` turns each into HTML at build time, so no Markdown parser reaches the browser.
+- Which files of each project's repository the claims come from, and the questions still open for the owner: `docs/project-page-questions.md`.
+
+## Rules
+
+- **Nothing is invented.** Every claim traces to a file, commit or decision in the project's repository. Motives, feelings and lessons are written only when the repository states them. A question the owner leaves unanswered leaves its sentence out.
+- **Numbers that change** (stars, downloads) are written loosely.
+- **Nothing private or risky:** no account ids, keys, open security findings or users' data, even where a repository mentions them.
+- **The owner approves every article**, in the pull request; merging publishes it. When the pages were written he had not yet approved them.
+- **English only.** The article is marked `lang="en"`. A visitor's language changes only the labels around it.
+- **The article is the site's only `v-html`.** It is safe because the HTML comes from the repository's own files and raw HTML in Markdown is off.
+- **Article images are local WebP files** under `public/`. The build reads each one's size and writes it into the HTML, so its space is held before it arrives or when it fails; a missing, remote or non-WebP image fails the build (`build/webp.ts`).
+- **Links to other sites** in an article open in a new tab with `rel="noopener noreferrer"`.
+- **A failed article.** Moving between pages, the page says it didn't load and offers to try again, and asks for no ads; a second failure while online reloads the page. On a direct load, the article already in the served HTML is kept: the app doesn't mount over it, so the page is as with JavaScript off.
+- **Ads** are requested once the article is on screen ([[domain/ads-on-content-pages]]).
+
+## Tests
+
+`src/views/__tests__/ProjectView.spec.ts`, `src/__tests__/articles.spec.ts` (word counts, images, cards and links), `src/__tests__/projects.spec.ts`, `build/__tests__/markdown.spec.ts` and `e2e/projects.spec.ts` ([[quality/testing]]). How to add a page is under Pages in `README.md`.
+
+## Sources
+
+- `src/views/ProjectView.vue`
+- `src/components/SiteFooter.vue`
+- `src/projects.ts`
+- `src/router/index.ts`
+- `src/main.ts`
+- `build/markdown.ts`
+- `build/webp.ts`
+- `src/content/projects/flashcards.md`
+- `src/content/projects/ui-neumorphism.md`
+- `src/content/projects/dinos-adventure.md`
+- `src/content/projects/task-manager.md`
+- `src/content/projects/beautiful-weather.md`
+- `src/content/projects/splitify.md`
+- `src/views/__tests__/ProjectView.spec.ts`
+- `src/__tests__/articles.spec.ts`
+- `src/__tests__/projects.spec.ts`
+- `build/__tests__/markdown.spec.ts`
+- `e2e/projects.spec.ts`
+- `docs/project-page-questions.md`
+- `docs/specs/2026-12-22-project-pages.md`
+- `README.md`

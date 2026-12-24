@@ -1,7 +1,7 @@
 ---
 type: Feature
 title: Not-found page and old URLs
-description: Old section URLs redirect to the home page, every other unknown path shows a noindex 404 page without ads, and a stale chunk after a deploy triggers one reload.
+description: Old addresses redirect to the page that replaced them or home, every other unknown path is a noindex 404 with status 404 and no ads, and a stale chunk after a deploy triggers one reload.
 generated: { by: claude-opus-5-5/ga-2.15.0, at: 2026-11-02T19:13:09Z }
 verified: human:ankitp@geekyants.com
 ---
@@ -10,36 +10,43 @@ verified: human:ankitp@geekyants.com
 
 ## What it does
 
-The site used to have separate pages per section. Those URLs now land on the home page, and any other unknown path shows a simple 404 page with a link back to the portfolio.
+The site used to have separate pages per section and for older projects. Those URLs now land on the page that replaced them or on the home page, and any other unknown path shows a simple 404 page with a link back to the portfolio.
 
 ## Screens and routes
 
 Defined in `src/router/index.ts`:
 
-- `legacyPaths` — each redirects to `/`. The comment there gives the reason: older section URLs must never render an empty or under-construction screen.
+- `legacyPaths` — old section URLs redirect to `/`; an old project address goes to its project page where there is one, and to `/` otherwise. The comment there gives the reason: older URLs must never render an empty or under-construction screen. `firebase.json` holds the same list as `301` redirects, and `src/__tests__/hosting.spec.ts` keeps the two equal.
+- `/projects/:slug` matches only the slugs in `projectPages`; any other `/projects/...` address is a 404 ([[features/project-pages]]).
 - `/privacy` is a real route ([[features/privacy-policy]]), so it never reaches the catch-all.
 - `/:pathMatch(.*)*` → route `not-found`, lazy-loading `src/views/NotFound.vue`.
 
 ## Rules
 
-- **Not indexed.** Firebase serves `index.html` with a 200 for every path, so `NotFound.vue` adds `<meta name="robots" content="noindex">` and removes the canonical link while it is shown, and restores the canonical link when it leaves (comments in `NotFound.vue`).
-- **No ads.** The 404 page never loads AdSense; an in-app navigation to a 404 after ads loaded on the home page reloads the page fresh — [[domain/ads-only-with-content]].
+- **A real 404.** Hosting answers an unknown path with the built `404.html` and status 404 ([[integrations/firebase-hosting]]).
+- **Not indexed.** The 404 head (`notFoundHead()` in `src/util/seo.ts`) is `noindex` with no canonical link. It is written into `404.html` at build time and applied by `NotFound.vue` while shown, which restores the previous head when it leaves.
+- **No ads.** The 404 page never loads AdSense; an in-app navigation to a 404 after ads loaded elsewhere reloads the page fresh — [[domain/ads-on-content-pages]].
 - **Controls shown at once.** `NotFound.vue` sets `ui.loaded` on mount, so the logo and menu button appear without the home page's intro.
-- **Stale chunks after a deploy.** If a lazy-loaded chunk fails to import (`router.onError`), the router does a full page load of the target once; the `chunk-reload` key in sessionStorage stops it from looping on the same path.
-- **Static files stay files.** `robots.txt` and `sitemap.xml` in `public/` are served as themselves, not the app shell (checked in `e2e/site.spec.ts`).
+- **Stale chunks after a deploy.** If a lazy-loaded chunk fails to import (`router.onError`), the router does a full page load of the target once; the `chunk-reload` key in sessionStorage stops it from looping on the same path. The address it loads is prefixed with the site's own origin, because the visitor chooses the path and `//host/...` alone would leave the site. A project article that fails twice reloads too ([[features/project-pages]]).
+- **Static files stay files.** `robots.txt` in `public/` and the `sitemap.xml` the build generates are served as themselves (checked in `e2e/site.spec.ts`).
 
 ## History
 
+- 2026-12-23: every old address went home, every unknown path was served `index.html` with status 200 and `NotFound.vue` rewrote the head itself; now old project addresses go to their page, unknown paths answer 404 and the head comes from `src/util/seo.ts`, because AdSense rejected the site for screens without publisher content. See [Project pages with real content](../requirements/project-pages.md).
 - 2026-11-03: `/privacy` became a real route, so it no longer falls to the 404 page. See [Privacy policy page](privacy-policy.md).
 
 ## Sources
 
 - `src/router/index.ts`
 - `src/views/NotFound.vue`
+- `src/util/seo.ts`
+- `src/util/head.ts`
 - `src/util/ads.ts`
 - `public/robots.txt`
-- `public/sitemap.xml`
+- `build/prerender.ts`
 - `firebase.json`
 - `src/__tests__/router.spec.ts`
+- `src/__tests__/hosting.spec.ts`
 - `src/views/__tests__/NotFound.spec.ts`
 - `e2e/site.spec.ts`
+- `e2e/projects.spec.ts`

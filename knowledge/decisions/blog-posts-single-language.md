@@ -11,7 +11,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-11-03T04:59:03Z }
 
 ## Context
 
-The site is fully bilingual: every UI string and every content list exists in English and Hindi ([[domain/locale-parity]]). Blog posts are personal writing on tech, travel or anything else, and translating each one would double the work of every post.
+The site's interface is bilingual: every UI string and every content list exists in English and Hindi ([[domain/locale-parity]]). Blog posts are personal writing on tech, travel or anything else, and translating each one would double the work of every post.
 
 ## Decision
 

@@ -5,13 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#212121" />
     <meta name="color-scheme" content="light dark" />
-    <title>Ankit Kumar Pandit — Software Engineer</title>
-    <meta
-      name="description"
-      content="Portfolio of Ankit Kumar Pandit, a software engineer building web and mobile apps with Vue, React and Node.js. Projects, skills and experience."
-    />
-    <link rel="canonical" href="https://spanion.in/" />
-
     <link rel="icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/images/logo/logo-512x512.webp" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -22,6 +15,14 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500&family=Rubik:wght@300;400;500&display=swap"
     />
+
+    <!-- seo:start -->
+    <title>Ankit Kumar Pandit — Software Engineer</title>
+    <meta
+      name="description"
+      content="Portfolio of Ankit Kumar Pandit, a software engineer building web and mobile apps with Vue, React and Node.js. Projects, skills and experience."
+    />
+    <link rel="canonical" href="https://spanion.in/" />
 
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://spanion.in/" />
@@ -62,17 +63,31 @@
         ]
       }
     </script>
+    <!-- seo:end -->
+
+    <!-- The page's HTML stays hidden while the app loads (see main.css). It
+         shows if the app's script fails, or after 4 seconds; main.ts shows it
+         once the app has mounted. -->
+    <script>
+      (function () {
+        var root = document.documentElement;
+        function show() {
+          root.classList.remove('js-loading');
+        }
+        root.classList.add('js-loading');
+        setTimeout(show, 4000);
+        addEventListener(
+          'error',
+          function (event) {
+            if (event.target.type === 'module') show();
+          },
+          true,
+        );
+      })();
+    </script>
   </head>
 
   <body>
-    <noscript>
-      <p>
-        Ankit Kumar Pandit — software engineer. This site needs JavaScript; you
-        can also find me on
-        <a href="https://github.com/AKAspanion">GitHub</a> and
-        <a href="https://www.linkedin.com/in/spanion">LinkedIn</a>.
-      </p>
-    </noscript>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

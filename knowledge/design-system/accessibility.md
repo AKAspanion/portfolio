@@ -17,8 +17,14 @@ verified: human:ankitp@geekyants.com
 - **Focus is visible and moved on purpose.** `:focus-visible` draws an outline (`src/styles/main.css`); sections are focusable (`tabindex="-1"`) and get focus when jumped to (`focusSection()` in `src/util/sections.ts`).
 - **Decoration is hidden.** The animated cursor, progress rings and decorative images are `aria-hidden` or have empty `alt`.
 - **Reduced motion.** With `prefers-reduced-motion: reduce`, CSS animations and transitions are cut to near zero (`main.css`) and wheel smoothing is not installed (`src/util/smoothScroll.ts`).
-- **Language.** `<html lang>` follows the chosen locale (`src/main.ts`).
-- **No-JS fallback.** `index.html` has a `<noscript>` message with links to his profiles.
+- **Language.** `<html lang>` follows the chosen locale (`src/main.ts`). A project article and its English facts are marked `lang="en"` (`src/views/ProjectView.vue`).
+- **Without JavaScript** each public page's text is in its HTML ([[decisions/prerendered-pages]]). The menu button still shows there ([[findings/menu-button-shows-without-javascript]]).
+- **Scrolling boxes are reachable.** A long code block in an article scrolls sideways, so it gets `tabindex` for the keyboard (`ProjectView.vue`).
+- **A failed load is announced** with `role="alert"` and a button to try again (`ProjectView.vue`).
+
+## History
+
+- 2026-12-23: the no-JavaScript fallback was a `<noscript>` message with profile links; now each page's text is in its HTML, because the pages are rendered at build time. See [Public pages are rendered to HTML at build time](../decisions/prerendered-pages.md).
 
 ## Sources
 
@@ -30,6 +36,8 @@ verified: human:ankitp@geekyants.com
 - `src/App.vue`
 - `src/views/NavMenu.vue`
 - `src/views/HomeView.vue`
+- `src/views/ProjectView.vue`
+- `e2e/projects.spec.ts`
 - `src/components/MenuHamburger.vue`
 - `src/components/SpanionLogo.vue`
 - `src/components/HoverText.vue`

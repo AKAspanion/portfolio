@@ -74,7 +74,23 @@ describe.each(Object.entries(content))('content (%s)', (locale, data) => {
   });
 
   it('nav items point at sections that exist on the home page', () => {
-    const sections = ['home', 'projects', 'skills', 'experience', 'contact'];
+    const sections = [
+      'home',
+      'about',
+      'projects',
+      'skills',
+      'experience',
+      'contact',
+    ];
     for (const item of data.nav) expect(sections).toContain(item.domId);
+  });
+
+  it('has a menu item for the about section, after home', () => {
+    expect(data.nav.map((item) => item.domId).slice(0, 3)).toEqual([
+      'home',
+      'about',
+      'projects',
+    ]);
+    expect(new Set(data.nav.map((item) => item.id)).size).toBe(data.nav.length);
   });
 });

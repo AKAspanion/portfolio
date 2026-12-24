@@ -1,31 +1,61 @@
-import { createPinia } from 'pinia';
-import { createApp, watchEffect } from 'vue';
+import { watchEffect } from 'vue';
+import { createWebHistory } from 'vue-router';
 
-import App from './App.vue';
+import { createPortfolio } from './app';
 import i18n from './plugins/i18n';
-import vuetify from './plugins/vuetify';
-import router from './router';
+import { loadArticle } from './projects';
 import './styles/main.css';
+import { setHead } from './util/head';
+import { pageShown } from './util/pageSwap';
+import { homeHead } from './util/seo';
 import { installSmoothScroll } from './util/smoothScroll';
 
-const app = createApp(App);
+const { app, router } = createPortfolio(
+  createWebHistory(import.meta.env.BASE_URL),
+);
 
-app.use(createPinia());
-app.use(router);
-app.use(vuetify);
-app.use(i18n);
+const root = document.querySelector('#app');
 
-watchEffect(() => {
-  document.documentElement.lang = i18n.global.locale.value;
-});
+/** The page is in the document, whether the app put it there or the HTML did. */
+function showPage() {
+  // index.html hides the HTML under this class until the app replaces it.
+  document.documentElement.classList.remove('js-loading');
+  pageShown();
+}
+
+/**
+ * A project page arrives with its article in the HTML. Fetching the article
+ * before the app replaces that HTML keeps it from vanishing for a moment.
+ */
+async function preloadArticle() {
+  const { name, params } = router.currentRoute.value;
+  if (name === 'project') await loadArticle(String(params.slug));
+}
+
+/** Keeps the HTML the page came with; with none, mounts so it isn't blank. */
+function keepHtml(error: unknown) {
+  console.error(error);
+  if (root?.hasChildNodes()) showPage();
+  else start();
+}
+
+function start() {
+  // Each file holds its own page's head. The home page's is the one a view puts
+  // back when it leaves, so it goes in first.
+  setHead(homeHead());
+  watchEffect(() => {
+    document.documentElement.lang = i18n.global.locale.value;
+  });
+  app.mount('#app');
+  showPage();
+}
 
 installSmoothScroll();
 
 // Mount once the first route is resolved, so the page transition only plays
 // on later navigations and not on first load.
-// A failed first navigation is handled by router.onError; mount regardless so
-// the page never stays blank.
+// Mounting without the view or its article would take away text the page
+// already shows. A failed first navigation is also seen by router.onError.
 void router
   .isReady()
-  .catch((error: unknown) => console.error(error))
-  .finally(() => app.mount('#app'));
+  .then(() => preloadArticle().then(start, keepHtml), keepHtml);

@@ -1,18 +1,22 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useDisplay, useGoTo, useTheme } from 'vuetify';
 
 import HoverText from '@/components/HoverText.vue';
 import MaskText from '@/components/MaskText.vue';
+import SiteFooter from '@/components/SiteFooter.vue';
 import SkewOnHover from '@/components/SkewOnHover.vue';
 import { useCursor } from '@/composables/useCursor';
 import { CONTACT_EMAIL, useContent } from '@/content';
 import { icons, projectIcon, socialBrand } from '@/icons';
 import { useUiStore } from '@/stores/ui';
 import { loadAds } from '@/util/ads';
+import { setHead } from '@/util/head';
+import { restoringScroll } from '@/util/pageSwap';
 import { findSection, focusSection } from '@/util/sections';
+import { homeHead } from '@/util/seo';
 
 /** Length of the intro before the page controls slide in. */
 const INTRO_MS = 1500;
@@ -21,23 +25,39 @@ const { t } = useI18n();
 const ui = useUiStore();
 const content = useContent();
 const route = useRoute();
+const router = useRouter();
 const goTo = useGoTo();
 const theme = useTheme();
 const { xs } = useDisplay();
 const { showCursor, hideCursor } = useCursor();
 
 const dark = computed(() => theme.current.value.dark);
-const year = new Date().getFullYear();
+/** The about text's paragraphs are separated by a blank line. */
+const about = computed(() => t('about.body').split('\n\n'));
+
+/** Opens a project's page without loading the site again. */
+function openPage(e: MouseEvent, slug: string) {
+  // A click that asks for a new tab or window is left to the browser.
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  hideCursor();
+  void router.push(`/projects/${slug}`);
+}
 
 let introTimer: number | undefined;
+let restoreHead: (() => void) | undefined;
 
 onMounted(() => {
+  // The page a visitor came from may have left its own head behind.
+  restoreHead = setHead(homeHead());
   introTimer = window.setTimeout(async () => {
     ui.loaded = true;
     await nextTick();
     // Ads are requested only after the page content is on screen.
     loadAds();
-    const section = route.hash ? findSection(route.hash) : null;
+    // Coming back or reloading, the router keeps the reader where they were.
+    const section =
+      route.hash && !restoringScroll() ? findSection(route.hash) : null;
     if (section) {
       void goTo(section);
       focusSection(section);
@@ -45,7 +65,10 @@ onMounted(() => {
   }, INTRO_MS);
 });
 
-onBeforeUnmount(() => clearTimeout(introTimer));
+onBeforeUnmount(() => {
+  clearTimeout(introTimer);
+  restoreHead?.();
+});
 </script>
 
 <template>
@@ -91,6 +114,31 @@ onBeforeUnmount(() => clearTimeout(introTimer));
     </section>
 
     <section
+      id="about"
+      tabindex="-1"
+      class="about-text-wrapper"
+      aria-labelledby="about-title"
+    >
+      <div class="home-padding">
+        <div class="fixed-wrapper" :class="{ 'pt-12 mt-4': !xs }">
+          <div class="text-center">
+            <h2
+              id="about-title"
+              class="d-inline-block type-display-2 font-weight-light"
+            >
+              <MaskText :delay="0">{{ t('about.title') }}</MaskText>
+            </h2>
+          </div>
+          <div class="about-body pt-4 pb-12 type-title font-weight-light">
+            <p v-for="paragraph in about" :key="paragraph" class="mt-6">
+              {{ paragraph }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section
       id="projects"
       tabindex="-1"
       class="project-text-wrapper"
@@ -126,10 +174,13 @@ onBeforeUnmount(() => clearTimeout(introTimer));
                 />
                 <div class="work-grid__view-link type-title font-weight-medium">
                   <HoverText
-                    :href="project.link"
+                    :href="
+                      project.page ? `/projects/${project.page}` : project.link
+                    "
                     :link="`/images/ss/${project.img}.webp`"
                     class="text-center home-text--name"
-                    :text="`${t('projects.go-to')}, ${project.name}`"
+                    :text="`${t(project.page ? 'project.read' : 'projects.go-to')}, ${project.name}`"
+                    @click="project.page && openPage($event, project.page)"
                   >
                     {{ t('view') }}
                     <br />&rarr;
@@ -327,13 +378,7 @@ onBeforeUnmount(() => clearTimeout(introTimer));
       </div>
     </section>
 
-    <footer class="footer-text-wrapper py-12">
-      <p
-        class="pt-9 pb-10 type-title text-center font-weight-light text-uppercase"
-      >
-        {{ t('copyright', { year }) }}
-      </p>
-    </footer>
+    <SiteFooter />
   </main>
 </template>
 
@@ -391,6 +436,7 @@ section:focus {
   background: #757575;
 }
 
+.v-theme--dark .about-text-wrapper,
 .v-theme--dark .skills-text-wrapper {
   background: #616161;
 }
@@ -404,8 +450,14 @@ section:focus {
   background: #fafafa;
 }
 
+.v-theme--light .about-text-wrapper,
 .v-theme--light .skills-text-wrapper {
   background: #f5f5f5;
+}
+
+.about-body {
+  max-width: 760px;
+  margin-inline: auto;
 }
 
 .work-grid,

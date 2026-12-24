@@ -11,7 +11,8 @@ export interface CursorState {
 export const useUiStore = defineStore('ui', () => {
   const cursor = ref<CursorState>({ hovered: false, tooltip: '', link: '' });
   /** True once the intro animation is over and the page chrome is shown. */
-  const loaded = ref(false);
+  // The HTML the build renders has no intro, so it starts finished.
+  const loaded = ref(import.meta.env.SSR);
   const navMenu = ref(false);
   const scrollPos = ref(0);
 

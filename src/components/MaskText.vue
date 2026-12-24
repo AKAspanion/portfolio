@@ -11,7 +11,8 @@ const { navMenu } = storeToRefs(useUiStore());
 const theme = useTheme();
 
 const root = ref<HTMLElement>();
-const showText = ref(false);
+// In the HTML the build renders, the text is there to read.
+const showText = ref(import.meta.env.SSR);
 const maskClass = ref('mask--enter');
 
 const timers: number[] = [];

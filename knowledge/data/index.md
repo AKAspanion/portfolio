@@ -2,6 +2,6 @@
 
 <!-- GA-GENERATED:index -->
 
-- [Content model](model.md) - The portfolio's content — projects, experience, skills, nav items and social links — typed in src/content.ts and stored as JSON per locale, with images found by basename.
+- [Content model](model.md) - The portfolio's content — project cards, experience, skills, nav items and social links as JSON per locale, and project pages typed in src/projects.ts with Markdown articles.
 
 <!-- GA-GENERATED:END -->

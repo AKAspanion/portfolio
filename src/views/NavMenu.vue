@@ -20,6 +20,7 @@ import { locales, type Locale } from '@/plugins/i18n';
 import { useUiStore } from '@/stores/ui';
 import { saveLocale, saveTheme } from '@/util/preferences';
 import { findSection, focusSection } from '@/util/sections';
+import { SITE_NAME } from '@/util/seo';
 
 const { t, locale } = useI18n();
 const theme = useTheme();
@@ -31,7 +32,7 @@ const { navMenu } = storeToRefs(useUiStore());
 const { hideCursor } = useCursor();
 const content = useContent();
 
-const hostName = window.location.hostname;
+const hostName = import.meta.env.SSR ? SITE_NAME : window.location.hostname;
 const year = new Date().getFullYear();
 
 const themeName = computed({

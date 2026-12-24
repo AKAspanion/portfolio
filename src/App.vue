@@ -10,11 +10,15 @@ import SocialLinks from '@/components/SocialLinks.vue';
 import SpanionLogo from '@/components/SpanionLogo.vue';
 import NavMenu from '@/views/NavMenu.vue';
 import { useUiStore } from '@/stores/ui';
+import { pageLeaving, pageShown } from '@/util/pageSwap';
 
 const ui = useUiStore();
 const { loaded, navMenu, scrollPos } = storeToRefs(ui);
 const { xs } = useDisplay();
 const theme = useTheme();
+// The HTML the build renders leaves out the controls that only work with
+// JavaScript: they are fixed over the text, which is narrow on a phone.
+const rendering = import.meta.env.SSR;
 
 /** Distance of the fixed controls from the window edges. */
 const inset = computed(() =>
@@ -25,7 +29,7 @@ const side = computed(() => (loaded.value ? inset.value.side : -80));
 
 // On phones the controls sit on a bar that takes the colour of the section
 // scrolled underneath it.
-const SECTIONS = ['projects', 'skills', 'experience', 'contact'];
+const SECTIONS = ['about', 'projects', 'skills', 'experience', 'contact'];
 const BAR_HEIGHT = 80;
 const barColor = ref('');
 
@@ -61,10 +65,16 @@ watch(
         />
       </v-fade-transition>
       <SpanionLogo :top="inset.top" :left="side" />
-      <ScrollProgress :bottom="inset.top" :right="side" />
-      <SocialLinks v-if="!xs" :bottom="inset.top" :left="side" />
+      <ScrollProgress v-if="!rendering" :bottom="inset.top" :right="side" />
+      <SocialLinks v-if="!rendering && !xs" :bottom="inset.top" :left="side" />
       <router-view v-slot="{ Component }">
-        <transition name="page" mode="out-in">
+        <!-- The router scrolls only once the new page is in: see pageSwap. -->
+        <transition
+          name="page"
+          mode="out-in"
+          @before-leave="pageLeaving"
+          @enter="pageShown"
+        >
           <component :is="Component" />
         </transition>
       </router-view>
@@ -73,6 +83,12 @@ watch(
 </template>
 
 <style>
+/* A page sliding in or out must not widen the document: a phone zooms out to
+   fit it, which moves the page being read. */
+.app-content {
+  overflow-x: clip;
+}
+
 .page-enter-active,
 .page-leave-active {
   transition: transform 0.9s cubic-bezier(1, 0, 0, 1);
