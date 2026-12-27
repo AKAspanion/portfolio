@@ -6,4 +6,5 @@ kind: Fix
 by: human:ankitp@geekyants.com
 agent: claude-code
 ---
+
 The view links on project cards no longer have the hover sweep that hid their text.
