@@ -10,6 +10,16 @@ const root = resolve(__dirname, '../..');
 const publicPath = (src: string) => resolve(root, `public${src}`);
 const slugs = projectPages.map((page) => page.slug);
 
+/** The first six projects are larger, so their articles are longer. */
+const LONGER = [
+  'ui-neumorphism',
+  'dinos-adventure',
+  'flashcards',
+  'task-manager',
+  'beautiful-weather',
+  'splitify',
+];
+
 const read = (slug: string) => {
   const file = resolve(root, `src/content/projects/${slug}.md`);
   return existsSync(file) ? readFileSync(file, 'utf8') : '';
@@ -49,11 +59,12 @@ function webpSize(file: string): { width: number; height: number } {
 
 describe.each(slugs)('the %s article', (slug) => {
   const source = read(slug);
+  const [least, most] = LONGER.includes(slug) ? [600, 900] : [350, 600];
 
-  it('has 600 to 900 words', () => {
+  it(`has ${least} to ${most} words`, () => {
     const words = wordCount(prose(source));
-    expect(words).toBeGreaterThanOrEqual(600);
-    expect(words).toBeLessThanOrEqual(900);
+    expect(words).toBeGreaterThanOrEqual(least);
+    expect(words).toBeLessThanOrEqual(most);
   });
 
   it('has at least three sections and leaves the h1 to the page', () => {
@@ -110,7 +121,7 @@ describe.each(Object.entries(content))(
     const link = (img: string) =>
       data.projects.find((project) => project.img === img)?.link;
 
-    it('are 14, six of them with a page of their own', () => {
+    it('are 14, each with a page of its own', () => {
       expect(data.projects).toHaveLength(14);
       const pages = data.projects.flatMap((project) => project.page ?? []);
       expect(pages.sort()).toEqual([...slugs].sort());

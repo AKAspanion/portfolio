@@ -21,18 +21,9 @@
         "destination": "/projects/flashcards",
         "type": 301
       },
-      { "source": "/projects/lens-n-light", "destination": "/", "type": 301 },
-      { "source": "/projects/notes-app", "destination": "/", "type": 301 },
-      { "source": "/projects/feature-phone", "destination": "/", "type": 301 },
-      {
-        "source": "/projects/video-chat-room",
-        "destination": "/",
-        "type": 301
-      },
-      { "source": "/projects/snake-game", "destination": "/", "type": 301 },
       {
         "source": "/projects/dog-training-startup",
-        "destination": "/",
+        "destination": "/projects/dog-training-website",
         "type": 301
       }
     ],

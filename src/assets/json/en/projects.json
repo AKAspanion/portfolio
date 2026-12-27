@@ -131,6 +131,7 @@
     "name": "GROCERY APP PROTOTYPE",
     "img": "grocery",
     "link": "https://github.com/AKAspanion/react-native-grocery",
+    "page": "grocery-app",
     "icons": [
       {
         "name": "React Native",
@@ -143,6 +144,7 @@
     "name": "LENS-N-LIGHT",
     "img": "lnl",
     "link": "https://lens-n-light.web.app/",
+    "page": "lens-n-light",
     "icons": [
       {
         "name": "Vue",
@@ -160,6 +162,7 @@
     "name": "NOTES APP",
     "img": "note",
     "link": "https://akaspanion.github.io/iarani-test/",
+    "page": "notes-app",
     "icons": [
       {
         "name": "React",
@@ -182,6 +185,7 @@
     "name": "FEATURE PHONE CLONE",
     "img": "phone",
     "link": "https://akaspanion.github.io/ownerstown-test-app/",
+    "page": "feature-phone",
     "icons": [
       {
         "name": "HTML",
@@ -199,6 +203,7 @@
     "name": "GITHUB USER SEARCH",
     "img": "search",
     "link": "https://akaspanion.github.io/achimo-test/",
+    "page": "github-user-search",
     "icons": [
       {
         "name": "React",
@@ -211,6 +216,7 @@
     "name": "VIDEO CHAT ROOM",
     "img": "chat",
     "link": "https://spanion-video-chat.onrender.com/",
+    "page": "video-chat-room",
     "icons": [
       {
         "name": "Node",
@@ -228,6 +234,7 @@
     "name": "SNAKE GAME",
     "img": "snake",
     "link": "https://akaspanion.github.io/react-redux-snake/",
+    "page": "snake-game",
     "icons": [
       {
         "name": "React",
@@ -245,6 +252,7 @@
     "name": "DOG TRAINING STARTUP WEBSITE",
     "img": "paw",
     "link": "https://akaspanion.github.io/dog-training-academy-start-up/",
+    "page": "dog-training-website",
     "icons": [
       {
         "name": "HTML",

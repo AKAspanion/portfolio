@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createMemoryHistory } from 'vue-router';
 
+import { projectPages } from '@/projects';
 import { legacyPaths, makeRouter } from '@/router';
 
 const moved: [string, string][] = [
@@ -12,12 +13,7 @@ const moved: [string, string][] = [
   ['/exp', '/'],
   ['/projects/ui-nuemorphism', '/projects/ui-neumorphism'],
   ['/projects/flash-cards', '/projects/flashcards'],
-  ['/projects/lens-n-light', '/'],
-  ['/projects/notes-app', '/'],
-  ['/projects/feature-phone', '/'],
-  ['/projects/video-chat-room', '/'],
-  ['/projects/snake-game', '/'],
-  ['/projects/dog-training-startup', '/'],
+  ['/projects/dog-training-startup', '/projects/dog-training-website'],
 ];
 
 async function visit(path: string) {
@@ -33,6 +29,13 @@ describe('router', () => {
 
   it.each(moved)('sends %s to %s', async (from, to) => {
     expect((await visit(from)).path).toBe(to);
+  });
+
+  // A redirect is matched first, so one left behind would hide the page.
+  it('redirects no project that has a page', () => {
+    for (const { slug } of projectPages) {
+      expect(legacyPaths).not.toHaveProperty([`/projects/${slug}`]);
+    }
   });
 
   it('serves the privacy policy at /privacy', async () => {

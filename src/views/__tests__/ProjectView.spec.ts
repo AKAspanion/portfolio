@@ -97,6 +97,39 @@ describe('ProjectView', () => {
     wrapper.unmount();
   });
 
+  it('shows an archived project with its live site and source', async () => {
+    const { wrapper } = await open('/projects/snake-game');
+    expect(wrapper.find('h1').text()).toBe('Snake Game');
+    expect(wrapper.text()).toContain(
+      'The classic snake game with its whole state in Redux',
+    );
+    expect(wrapper.find('img').attributes('src')).toBe('/images/ss/snake.webp');
+    const facts = wrapper.find('dl').text();
+    expect(facts).toContain('2019');
+    expect(facts).toContain('Archived');
+    for (const url of [
+      'https://akaspanion.github.io/react-redux-snake/',
+      'https://github.com/AKAspanion/react-redux-snake',
+    ]) {
+      expect(wrapper.find(`a[href="${url}"]`).exists(), url).toBe(true);
+    }
+    expect(wrapper.find('article').text()).toContain('About snake-game');
+    wrapper.unmount();
+  });
+
+  it('offers only the source for a project with no live site', async () => {
+    const { wrapper } = await open('/projects/grocery-app');
+    expect(wrapper.find('h1').text()).toBe('Grocery App Prototype');
+    expect(wrapper.text()).toContain('Source code');
+    expect(wrapper.text()).not.toContain('Open the app');
+    expect(
+      wrapper
+        .find('a[href="https://github.com/AKAspanion/react-native-grocery"]')
+        .exists(),
+    ).toBe(true);
+    wrapper.unmount();
+  });
+
   it('opens the source in a new tab', async () => {
     const { wrapper } = await open();
     const source = wrapper.find(
@@ -109,7 +142,7 @@ describe('ProjectView', () => {
     wrapper.unmount();
   });
 
-  it('lists the other five projects and links back to them all', async () => {
+  it('lists the other thirteen projects and links back to them all', async () => {
     const { wrapper } = await open();
     const links = wrapper
       .findAll('nav a[href^="/projects/"]')
@@ -119,7 +152,7 @@ describe('ProjectView', () => {
         .filter((p) => p.slug !== 'flashcards')
         .map((p) => `/projects/${p.slug}`),
     );
-    expect(links).toHaveLength(5);
+    expect(links).toHaveLength(13);
     expect(wrapper.find('a[href="/#projects"]').text()).toContain(
       'Back to all projects',
     );
