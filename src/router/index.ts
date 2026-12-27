@@ -55,6 +55,17 @@ export const routes: RouteRecordRaw[] = [
     name: 'blog',
     component: () => import('@/views/BlogList.vue'),
   },
+  // `manage` is a reserved slug, so no post can have this address.
+  {
+    path: '/blog/manage',
+    name: 'blog-manage',
+    component: () => import('@/views/BlogManage.vue'),
+  },
+  {
+    path: '/blog/manage/:id',
+    name: 'blog-editor',
+    component: () => import('@/views/BlogEditor.vue'),
+  },
   {
     path: '/blog/:slug',
     name: 'blog-post',

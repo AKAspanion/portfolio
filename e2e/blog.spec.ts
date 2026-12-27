@@ -20,3 +20,25 @@ test('the menu leads to the blog', async ({ page }) => {
   await expectNoSeriousViolations(page);
   expect(unexpected(errors)).toEqual([]);
 });
+
+for (const path of ['/blog/manage', '/blog/manage/abc123']) {
+  test(`${path} is kept out of search engines and has no ads`, async ({
+    page,
+  }) => {
+    const { errors, adRequests } = await watch(page);
+    await page.goto(path);
+
+    await expect(
+      page.getByText("The blog isn't available right now"),
+    ).toBeVisible();
+    await expect(page).toHaveTitle(/^Blog manager/);
+    await expect(page.locator('meta[name=robots]')).toHaveAttribute(
+      'content',
+      'noindex',
+    );
+    await expect(page.locator('link[rel=canonical]')).toHaveCount(0);
+    await expectNoSeriousViolations(page);
+    expect(adRequests).toEqual([]);
+    expect(unexpected(errors)).toEqual([]);
+  });
+}

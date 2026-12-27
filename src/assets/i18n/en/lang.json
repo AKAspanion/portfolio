@@ -127,7 +127,10 @@
     "col-updated": "Updated",
     "col-published": "Published",
     "draft": "Draft",
-    "published": "Published"
+    "published": "Published",
+    "col-actions": "Actions",
+    "sign-in-failed": "Couldn't sign in",
+    "sign-out-failed": "Couldn't sign out"
   },
   "editor": {
     "title": "Title",
@@ -166,7 +169,11 @@
     "bad-link": "Links must start with https://, http:// or mailto:",
     "youtube-prompt": "YouTube link",
     "bad-youtube": "That isn't a YouTube link",
-    "saved": "Saved"
+    "saved": "Saved",
+    "unpublish-failed": "Couldn't unpublish",
+    "remove-cover": "Remove cover image",
+    "apply": "Apply",
+    "cancel": "Cancel"
   },
   "toolbar": {
     "paragraph": "Paragraph",
@@ -185,7 +192,10 @@
     "rule": "Horizontal rule",
     "youtube": "YouTube video",
     "undo": "Undo",
-    "redo": "Redo"
+    "redo": "Redo",
+    "label": "Formatting",
+    "code-language": "Code language",
+    "code-auto": "Detect automatically"
   },
   "a11y": {
     "open-menu": "Open menu",
@@ -199,6 +209,7 @@
     "language": "Language",
     "email": "Email Ankit",
     "new-tab": "opens in a new tab",
-    "main-nav": "Main navigation"
+    "main-nav": "Main navigation",
+    "loading": "Loading"
   }
 }

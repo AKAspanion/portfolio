@@ -352,6 +352,18 @@ export function notFoundHead(): HeadMeta {
   };
 }
 
+/** The head of the blog manager's screens, which no search engine may list. */
+export function managerHead(title: string): HeadMeta {
+  return {
+    title: `${title} — ${AUTHOR_NAME}`,
+    description: `Where the owner of ${SITE_NAME} writes the blog.`,
+    canonical: null,
+    robots: 'noindex',
+    tags: [],
+    jsonLd: [],
+  };
+}
+
 const ENTITIES: Record<string, string> = {
   '&': '&amp;',
   '<': '&lt;',

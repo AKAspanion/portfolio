@@ -94,6 +94,9 @@ describe('the blog routes', () => {
     ['/blog', 'blog'],
     ['/blog?tag=travel', 'blog'],
     ['/blog/a-post', 'blog-post'],
+    ['/blog/manage', 'blog-manage'],
+    ['/blog/manage/abc123', 'blog-editor'],
+    ['/blog/manage/abc123/more', 'not-found'],
     ['/blog/a/b', 'not-found'],
   ])('serves %s as %s', async (path, name) => {
     expect((await visit(path)).name).toBe(name);
@@ -110,15 +113,6 @@ describe('ads on a screen that must have none', () => {
     vi.stubGlobal('location', { ...window.location, reload });
     adsLoaded.mockReturnValue(loaded);
     const router = makeRouter(createMemoryHistory());
-    // The manager's routes may not be there yet.
-    for (const [route, path] of [
-      ['blog-manage', '/test/manage'],
-      ['blog-editor', '/test/editor/:id'],
-    ] as const) {
-      if (!router.hasRoute(route)) {
-        router.addRoute({ path, name: route, component: {} });
-      }
-    }
     await router.push('/privacy');
     reload.mockClear();
     const params: Record<string, Record<string, string>> = {

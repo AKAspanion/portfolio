@@ -127,7 +127,10 @@
     "col-updated": "अपडेट",
     "col-published": "प्रकाशन",
     "draft": "ड्राफ़्ट",
-    "published": "प्रकाशित"
+    "published": "प्रकाशित",
+    "col-actions": "कार्रवाई",
+    "sign-in-failed": "साइन इन नहीं हो सका",
+    "sign-out-failed": "साइन आउट नहीं हो सका"
   },
   "editor": {
     "title": "शीर्षक",
@@ -166,7 +169,11 @@
     "bad-link": "लिंक https://, http:// या mailto: से शुरू होने चाहिए",
     "youtube-prompt": "YouTube लिंक",
     "bad-youtube": "यह YouTube लिंक नहीं है",
-    "saved": "सेव हो गया"
+    "saved": "सेव हो गया",
+    "unpublish-failed": "प्रकाशन नहीं हट सका",
+    "remove-cover": "कवर इमेज हटाएं",
+    "apply": "लागू करें",
+    "cancel": "रद्द करें"
   },
   "toolbar": {
     "paragraph": "पैराग्राफ़",
@@ -185,7 +192,10 @@
     "rule": "क्षैतिज रेखा",
     "youtube": "YouTube वीडियो",
     "undo": "पहले जैसा करें",
-    "redo": "फिर से करें"
+    "redo": "फिर से करें",
+    "label": "फ़ॉर्मैटिंग",
+    "code-language": "कोड की भाषा",
+    "code-auto": "अपने-आप पहचानें"
   },
   "a11y": {
     "open-menu": "मेनू खोलें",
@@ -199,6 +209,7 @@
     "language": "भाषा",
     "email": "अंकित को ईमेल करें",
     "new-tab": "नए टैब में खुलता है",
-    "main-nav": "मुख्य नेविगेशन"
+    "main-nav": "मुख्य नेविगेशन",
+    "loading": "लोड हो रहा है"
   }
 }
