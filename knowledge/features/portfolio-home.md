@@ -14,7 +14,7 @@ A visitor lands on `/` and scrolls through six sections, each a `<section>` with
 
 1. `home` — a large greeting with his name; hovering the name shows his photo in the cursor tooltip.
 2. `about` — a short text on who he is, where he works and what he builds, from `about.body` in each `lang.json`. Its facts come only from `experience.json`, the skills list and the repositories.
-3. `projects` — a grid of project cards from `projects.json`: image, name, technology tags, and a "view" link that previews its screenshot on hover. A card with a `page` leads to that project's page in the same tab ([[features/project-pages]]); the others open the live project.
+3. `projects` — a grid of project cards from `projects.json`: image, name, technology tags, and a "view" link that previews its screenshot on hover. Each card leads to its project's page in the same tab ([[features/project-pages]]), which links the live version and the source. A card without a `page` would open its `link` instead.
 4. `skills` — a grid of technology icons from `skills.json`.
 5. `experience` — job cards from `experience.json`, each company name linking to the company and previewing its logo.
 6. `contact` — a `mailto:` link and the social profiles from `social.json`.
@@ -41,6 +41,7 @@ The content comes from [[data/model]] in the visitor's language ([[features/them
 
 ## History
 
+- 2026-12-27: was six cards leading to project pages and eight opening the live project; now all fourteen lead to a page. See [Project pages with real content](../requirements/project-pages.md).
 - 2026-12-23: had five sections, every card opened its live project and Back or reload jumped to the address's section; now it has an about section, six cards lead to project pages, the footer links the privacy policy and a returning reader keeps their place, because AdSense rejected the site for low value content. See [Project pages with real content](../requirements/project-pages.md).
 
 ## Sources

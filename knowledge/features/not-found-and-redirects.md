@@ -16,7 +16,7 @@ The site used to have separate pages per section and for older projects. Those U
 
 Defined in `src/router/index.ts`:
 
-- `legacyPaths` — old section URLs redirect to `/`; an old project address goes to its project page where there is one, and to `/` otherwise. The comment there gives the reason: older URLs must never render an empty or under-construction screen. `firebase.json` holds the same list as `301` redirects, and `src/__tests__/hosting.spec.ts` keeps the two equal.
+- `legacyPaths` — old section URLs redirect to `/`; an old project address goes to its project's page. The comment there gives the reason: older URLs must never render an empty or under-construction screen. `firebase.json` holds the same list as `301` redirects, and `src/__tests__/hosting.spec.ts` keeps the two equal.
 - `/projects/:slug` matches only the slugs in `projectPages`; any other `/projects/...` address is a 404 ([[features/project-pages]]).
 - `/privacy` is a real route ([[features/privacy-policy]]), so it never reaches the catch-all.
 - `/:pathMatch(.*)*` → route `not-found`, lazy-loading `src/views/NotFound.vue`.
@@ -32,6 +32,7 @@ Defined in `src/router/index.ts`:
 
 ## History
 
+- 2026-12-27: old addresses of projects without a page went home; now those projects have pages, five of them at the very addresses that redirected, so the redirects are gone. A browser that cached the old `301` may still land on the home page. See [Project pages](project-pages.md).
 - 2026-12-23: every old address went home, every unknown path was served `index.html` with status 200 and `NotFound.vue` rewrote the head itself; now old project addresses go to their page, unknown paths answer 404 and the head comes from `src/util/seo.ts`, because AdSense rejected the site for screens without publisher content. See [Project pages with real content](../requirements/project-pages.md).
 - 2026-11-03: `/privacy` became a real route, so it no longer falls to the 404 page. See [Privacy policy page](privacy-policy.md).
 

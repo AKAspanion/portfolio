@@ -11,7 +11,7 @@ generated: { by: claude-code/claude-sonnet-5-6, at: 2026-12-23T06:55:27Z }
 
 ## What it does
 
-Each of six projects has a page of its own, so the site carries substantial content ([[requirements/project-pages]]). Top to bottom: the name, a one-line summary and a screenshot; year, status and technologies; links to the live site, source, store or package; the article; "More projects", with the other five and a link back to the home page's project grid; and the footer.
+Every project on the home page, fourteen in all, has a page of its own, so the site carries substantial content ([[requirements/project-pages]]). Top to bottom: the name, a one-line summary and a screenshot; year, status and technologies; links to the live site, source, store or package; the article; "More projects", with all the others and a link back to the home page's project grid; and the footer.
 
 ## Screens and routes
 
@@ -27,6 +27,8 @@ Each of six projects has a page of its own, so the site carries substantial cont
 ## Rules
 
 - **Nothing is invented.** Every claim traces to a file, commit or decision in the project's repository. Motives, feelings and lessons are written only when the repository states them. A question the owner leaves unanswered leaves its sentence out.
+- **Interview tasks and clients.** An article says that a project was an interview task but doesn't name the company, and names no client. Covers follow the same rule: the top of the Lens-n-Light and dog training screenshots is cropped off, because it showed a name and contact details.
+- **What no longer works is said.** Where a live version is gone or broken, the article and the summary say so.
 - **Numbers that change** (stars, downloads) are written loosely.
 - **Nothing private or risky:** no account ids, keys, open security findings or users' data, even where a repository mentions them.
 - **The owner approves every article**, in the pull request; merging publishes it. When the pages were written he had not yet approved them.
@@ -36,6 +38,10 @@ Each of six projects has a page of its own, so the site carries substantial cont
 - **Links to other sites** in an article open in a new tab with `rel="noopener noreferrer"`.
 - **A failed article.** Moving between pages, the page says it didn't load and offers to try again, and asks for no ads; a second failure while online reloads the page. On a direct load, the article already in the served HTML is kept: the app doesn't mount over it, so the page is as with JavaScript off.
 - **Ads** are requested once the article is on screen ([[domain/ads-on-content-pages]]).
+
+## History
+
+- 2026-12-27: six projects had a page; now all fourteen do, and their old addresses no longer redirect home. See [Project pages with real content](../requirements/project-pages.md).
 
 ## Tests
 
@@ -56,6 +62,14 @@ Each of six projects has a page of its own, so the site carries substantial cont
 - `src/content/projects/task-manager.md`
 - `src/content/projects/beautiful-weather.md`
 - `src/content/projects/splitify.md`
+- `src/content/projects/lens-n-light.md`
+- `src/content/projects/video-chat-room.md`
+- `src/content/projects/grocery-app.md`
+- `src/content/projects/snake-game.md`
+- `src/content/projects/notes-app.md`
+- `src/content/projects/feature-phone.md`
+- `src/content/projects/github-user-search.md`
+- `src/content/projects/dog-training-website.md`
 - `src/views/__tests__/ProjectView.spec.ts`
 - `src/__tests__/articles.spec.ts`
 - `src/__tests__/projects.spec.ts`
@@ -63,4 +77,5 @@ Each of six projects has a page of its own, so the site carries substantial cont
 - `e2e/projects.spec.ts`
 - `docs/project-page-questions.md`
 - `docs/specs/2026-12-22-project-pages.md`
+- `docs/specs/2026-12-27-more-project-pages.md`
 - `README.md`
