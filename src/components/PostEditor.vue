@@ -298,23 +298,23 @@ function submitPrompt() {
   const text = asked.text.trim();
   let valid: boolean;
 
-  if (asked.kind === 'link') {
+  if (asked.kind === 'image') {
+    valid = text !== '';
+    if (valid) {
+      insertBlock(target, {
+        type: 'figure',
+        attrs: { ...asked.image, alt: text, caption: asked.caption.trim() },
+      });
+    }
+  } else if (asked.kind === 'link') {
     valid = applyLink(target, text);
-  } else if (asked.kind === 'youtube') {
+  } else {
     const id = youtubeVideoId(text);
     valid = id !== null;
     if (id) {
       insertBlock(target, {
         type: 'youtube',
         attrs: { src: `https://youtu.be/${id}` },
-      });
-    }
-  } else {
-    valid = text !== '';
-    if (valid) {
-      insertBlock(target, {
-        type: 'figure',
-        attrs: { ...asked.image, alt: text, caption: asked.caption.trim() },
       });
     }
   }

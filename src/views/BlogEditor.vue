@@ -23,13 +23,7 @@ import PostEditor from '@/components/PostEditor.vue';
 import SignInPanel from '@/components/SignInPanel.vue';
 import { useOwner } from '@/composables/useOwner';
 import { blogConfigured } from '@/plugins/firebase';
-import {
-  POST_LIMITS,
-  type Post,
-  type PostCover,
-  type PostLang,
-  type PostStatus,
-} from '@/posts';
+import { POST_LIMITS, type Post, type PostStatus } from '@/posts';
 import { useUiStore } from '@/stores/ui';
 import { errorCode, sessionEnded } from '@/util/errorCode';
 import { setHead } from '@/util/head';
@@ -114,16 +108,19 @@ watch(state, (next) => {
 
 /** Kept while the page slides away, when the route already names the next. */
 const id = ref(String(route.params.id));
-const form = reactive({
+interface Form extends Omit<PostDraft, 'id' | 'tags' | 'content'> {
+  /** As typed: see parseTags(). */
+  tags: string;
+}
+const form = reactive<Form>({
   title: '',
   slug: '',
   excerpt: '',
   seoTitle: '',
   seoDescription: '',
-  cover: null as PostCover | null,
-  /** As typed: see parseTags(). */
+  cover: null,
   tags: '',
-  lang: 'en' as PostLang,
+  lang: 'en',
 });
 const content = shallowRef<JSONContent>({});
 const status = ref<PostStatus>('draft');

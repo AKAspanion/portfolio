@@ -718,7 +718,7 @@ describe('the cover', () => {
       ['Could not upload the cover', 'image-too-large'],
     ]);
     expect(field('Cover image description').element.value).toBe('Old cover');
-    expect(wrapper.get(`img[src="${cover.url}"]`).exists()).toBe(true);
+    expect(wrapper.find(`img[src="${cover.url}"]`).exists()).toBe(true);
     expect(unload()).toBe(false);
     wrapper.unmount();
   });

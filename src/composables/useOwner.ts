@@ -40,8 +40,8 @@ const isOwner = (user: User) =>
  */
 export function useOwner(): {
   state: Readonly<Ref<OwnerState>>;
-  signIn(): Promise<void>;
-  signOut(): Promise<void>;
+  signIn: () => Promise<void>;
+  signOut: () => Promise<void>;
 } {
   const state = ref<OwnerState>('loading');
 

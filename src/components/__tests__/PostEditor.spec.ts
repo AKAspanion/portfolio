@@ -118,7 +118,7 @@ describe('the toolbar', () => {
       toolbar.findAll('button').map((button) => button.attributes('type')),
     ).toEqual(names.map(() => 'button'));
     for (const name of names) {
-      expect(tool(name).exists()).toBe(true);
+      expect(tool(name).isVisible()).toBe(true);
       expect(pressed(name)).toBe(name === 'paragraph' ? 'true' : 'false');
     }
     wrapper.unmount();

@@ -339,7 +339,7 @@ describe('savePost', () => {
       }),
       saving: true,
     });
-    await savePost(messy as PostDraft);
+    await savePost(messy);
     const fields = tx.set.mock.lastCall?.[1] as Record<string, unknown>;
     expect(fields).not.toHaveProperty('saving');
     expect(fields).not.toHaveProperty('id');
