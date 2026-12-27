@@ -6,7 +6,7 @@
         "-y",
         "@playwright/mcp@latest",
         "--config",
-        ".ga/playwright-mcp.json"
+        ".playwright-mcp.json"
       ]
     },
     "chrome-devtools": {
