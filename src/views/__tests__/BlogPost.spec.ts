@@ -354,3 +354,69 @@ describe('BlogPost', () => {
     wrapper.unmount();
   });
 });
+
+describe('BlogPost with ads already loaded and no post to show', () => {
+  beforeEach(() => {
+    ads.adsLoaded.mockReturnValue(true);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+  afterEach(() => {
+    ads.adsLoaded.mockReturnValue(false);
+    ads.reloadIfAdsLoaded.mockReset();
+  });
+
+  it('reloads when the blog is not configured', async () => {
+    configured.mockReturnValue(false);
+    const { wrapper } = await open();
+    expect(ads.reloadIfAdsLoaded).toHaveBeenCalledOnce();
+    wrapper.unmount();
+  });
+
+  it('reloads when the post fails to load', async () => {
+    getPublishedBySlug.mockRejectedValue(new Error('offline'));
+    const { wrapper } = await open();
+    expect(ads.reloadIfAdsLoaded).toHaveBeenCalledOnce();
+    wrapper.unmount();
+  });
+
+  it('reloads when the post is missing', async () => {
+    getPublishedBySlug.mockResolvedValue(null);
+    const { wrapper } = await open();
+    expect(ads.reloadIfAdsLoaded).toHaveBeenCalledOnce();
+    wrapper.unmount();
+  });
+
+  it('does not reload when the post is shown', async () => {
+    const { wrapper } = await open();
+    expect(ads.reloadIfAdsLoaded).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
+  it('cannot loop: no reload for a second failure after the fresh load', async () => {
+    const reload = vi.fn();
+    ads.reloadIfAdsLoaded.mockImplementation(() => {
+      if (ads.adsLoaded()) reload();
+    });
+    getPublishedBySlug.mockRejectedValue(new Error('offline'));
+    const { wrapper } = await open();
+    expect(reload).toHaveBeenCalledOnce();
+
+    ads.adsLoaded.mockReturnValue(false);
+    await button(wrapper, 'Try again')?.trigger('click');
+    await flushPromises();
+    expect(getPublishedBySlug).toHaveBeenCalledTimes(2);
+    expect(reload).toHaveBeenCalledOnce();
+    wrapper.unmount();
+  });
+
+  it('does not reload for a failure after the visitor left', async () => {
+    let fail!: (error: Error) => void;
+    getPublishedBySlug.mockReturnValue(new Promise((_, r) => (fail = r)));
+    const { wrapper, router } = await open();
+    await router.push('/privacy');
+    fail(new Error('offline'));
+    await flushPromises();
+    expect(ads.reloadIfAdsLoaded).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+});

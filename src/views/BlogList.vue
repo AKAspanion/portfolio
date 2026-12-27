@@ -122,7 +122,10 @@ async function fetchPage() {
     loading.value = false;
     failed.value = true;
     await nextTick();
-    if (current === request) release();
+    if (current !== request) return;
+    release();
+    // A screen without posts must carry no ads; cards on screen keep theirs.
+    if (!posts.value.length && routeTag() !== null) reloadIfAdsLoaded();
     return;
   }
   await settle(current);
@@ -141,6 +144,7 @@ function show() {
 }
 
 if (configured) show();
+else reloadIfAdsLoaded();
 
 onMounted(() => {
   describePage();

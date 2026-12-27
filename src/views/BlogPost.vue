@@ -133,7 +133,11 @@ async function load() {
     if (current !== request) return;
   }
   describePage();
-  if (!configured) return;
+  if (!configured) {
+    // A screen without a post must carry no ads, here and below.
+    reloadIfAdsLoaded();
+    return;
+  }
 
   try {
     const found =
@@ -167,7 +171,9 @@ async function load() {
     console.error(code ?? name);
     failed.value = true;
     await nextTick();
-    if (current === request) release();
+    if (current !== request) return;
+    release();
+    if (routeSlug() === slug.value) reloadIfAdsLoaded();
   }
 }
 

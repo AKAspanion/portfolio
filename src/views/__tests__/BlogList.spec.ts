@@ -372,3 +372,74 @@ describe('BlogList', () => {
     wrapper.unmount();
   });
 });
+
+describe('BlogList with ads already loaded and no post to show', () => {
+  beforeEach(() => {
+    ads.adsLoaded.mockReturnValue(true);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+  afterEach(() => {
+    ads.adsLoaded.mockReturnValue(false);
+    ads.reloadIfAdsLoaded.mockReset();
+  });
+
+  it('reloads when the blog is not configured', async () => {
+    configured.mockReturnValue(false);
+    const { wrapper } = await open();
+    expect(ads.reloadIfAdsLoaded).toHaveBeenCalledOnce();
+    wrapper.unmount();
+  });
+
+  it('reloads when the first load fails', async () => {
+    listPublished.mockRejectedValue(new Error('offline'));
+    const { wrapper } = await open();
+    expect(ads.reloadIfAdsLoaded).toHaveBeenCalledOnce();
+    wrapper.unmount();
+  });
+
+  it('reloads when there are no posts', async () => {
+    listPublished.mockResolvedValue({ posts: [], cursor: null });
+    const { wrapper } = await open();
+    expect(ads.reloadIfAdsLoaded).toHaveBeenCalledOnce();
+    wrapper.unmount();
+  });
+
+  it('does not reload when loading more fails under the cards', async () => {
+    listPublished.mockResolvedValueOnce({ posts: posts(1, 10), cursor });
+    const { wrapper } = await open();
+    listPublished.mockRejectedValueOnce(new Error('offline'));
+    await button(wrapper, 'Load more')?.trigger('click');
+    await flushPromises();
+    expect(cards(wrapper)).toHaveLength(10);
+    expect(ads.reloadIfAdsLoaded).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
+  it('cannot loop: no reload for a second failure after the fresh load', async () => {
+    const reload = vi.fn();
+    ads.reloadIfAdsLoaded.mockImplementation(() => {
+      if (ads.adsLoaded()) reload();
+    });
+    listPublished.mockRejectedValue(new Error('offline'));
+    const { wrapper } = await open();
+    expect(reload).toHaveBeenCalledOnce();
+
+    ads.adsLoaded.mockReturnValue(false);
+    await button(wrapper, 'Try again')?.trigger('click');
+    await flushPromises();
+    expect(listPublished).toHaveBeenCalledTimes(2);
+    expect(reload).toHaveBeenCalledOnce();
+    wrapper.unmount();
+  });
+
+  it('does not reload for a failure after the visitor left', async () => {
+    let fail!: (error: Error) => void;
+    listPublished.mockReturnValueOnce(new Promise((_, r) => (fail = r)));
+    const { wrapper, router } = await open();
+    await router.push('/privacy');
+    fail(new Error('offline'));
+    await flushPromises();
+    expect(ads.reloadIfAdsLoaded).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+});
