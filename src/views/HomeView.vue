@@ -300,8 +300,7 @@ onBeforeUnmount(() => {
                       classes="home-text--name"
                       :link="`/images/${job.img}.webp`"
                     >
-                      {{ job.name }}</HoverText
-                    >,
+                      {{ job.name }}</HoverText>,
                   </MaskText>
                 </h3>
                 &nbsp;
