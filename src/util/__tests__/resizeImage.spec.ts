@@ -19,23 +19,41 @@ describe('fitWidth', () => {
 
 describe('resizeImage', () => {
   const file = new File(['photo'], 'photo.jpg', { type: 'image/jpeg' });
+  const webp = new Blob(['webp'], { type: 'image/webp' });
+  const jpeg = new Blob(['jpeg'], { type: 'image/jpeg' });
+  const png = new Blob(['png'], { type: 'image/png' });
   const bitmap = { width: 4000, height: 3000, close: vi.fn() };
-  const drawImage = vi.fn();
-  let encoded: Blob | null;
-  let canvas: { width: number; height: number };
-  let askedFor: string | undefined;
+
+  /** What the browser answers when asked for each type. */
+  let answers: Record<string, Blob | null>;
+  /** What was done to the canvas, in order. */
+  let steps: unknown[][];
+
+  const context = {
+    fillStyle: '',
+    fillRect(...area: number[]) {
+      steps.push(['fill', this.fillStyle, ...area]);
+    },
+    drawImage(...args: unknown[]) {
+      steps.push(['draw', ...args]);
+    },
+  };
+
+  const drawn = ['draw', bitmap, 0, 0, 2000, 1500];
+  const asWebp = ['encode', 'image/webp', 0.85, 2000, 1500];
+  const asJpeg = ['encode', 'image/jpeg', 0.85, 2000, 1500];
 
   beforeEach(() => {
-    encoded = new Blob(['webp'], { type: 'image/webp' });
+    answers = { 'image/webp': webp, 'image/jpeg': jpeg };
+    steps = [];
     vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue(bitmap));
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
-      drawImage,
-    } as unknown as GPUCanvasContext);
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+      context as unknown as GPUCanvasContext,
+    );
     vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(
-      function (this: HTMLCanvasElement, done, type) {
-        canvas = { width: this.width, height: this.height };
-        askedFor = type;
-        done(encoded);
+      function (this: HTMLCanvasElement, done, type = '', quality) {
+        steps.push(['encode', type, quality, this.width, this.height]);
+        done(answers[type] ?? null);
       },
     );
   });
@@ -47,40 +65,59 @@ describe('resizeImage', () => {
   });
 
   it('encodes the resized image as WebP', async () => {
-    await expect(resizeImage(file)).resolves.toEqual({
-      blob: encoded,
-      width: 2000,
-      height: 1500,
-    });
+    const image = await resizeImage(file);
+    expect(image).toEqual({ blob: webp, width: 2000, height: 1500 });
+    expect(image.blob).toBe(webp);
     expect(createImageBitmap).toHaveBeenCalledWith(file);
-    expect(canvas).toEqual({ width: 2000, height: 1500 });
-    expect(drawImage).toHaveBeenCalledExactlyOnceWith(bitmap, 0, 0, 2000, 1500);
-    expect(askedFor).toBe('image/webp');
+    // Nothing is painted behind it: WebP keeps what is transparent.
+    expect(steps).toEqual([drawn, asWebp]);
     expect(bitmap.close).toHaveBeenCalledOnce();
   });
 
-  it('refuses a result over the size limit', async () => {
-    const limit = MAX_IMAGE_MB * 1024 * 1024;
-    encoded = new Blob([new Uint8Array(limit + 1)], { type: 'image/webp' });
-    await expect(resizeImage(file)).rejects.toThrow('image-too-large');
-    encoded = new Blob([new Uint8Array(limit)], { type: 'image/webp' });
-    await expect(resizeImage(file)).resolves.toHaveProperty('blob', encoded);
+  it.each([
+    ['gives a PNG instead', png],
+    ['gives nothing', null],
+  ])('encodes it as JPEG on white when the browser %s', async (_, answer) => {
+    answers['image/webp'] = answer;
+    const image = await resizeImage(file);
+    expect(image).toEqual({ blob: jpeg, width: 2000, height: 1500 });
+    expect(image.blob).toBe(jpeg);
+    expect(steps).toEqual([
+      drawn,
+      asWebp,
+      ['fill', '#fff', 0, 0, 2000, 1500],
+      drawn,
+      asJpeg,
+    ]);
+    expect(bitmap.close).toHaveBeenCalledOnce();
   });
 
-  it('refuses another format, which a browser that cannot write WebP gives', async () => {
-    encoded = new Blob(['png'], { type: 'image/png' });
-    await expect(resizeImage(file)).rejects.toThrow('webp-unsupported');
-  });
-
-  it('rejects when the image cannot be encoded', async () => {
-    encoded = null;
+  it.each([
+    ['nothing', null],
+    ['another format', png],
+  ])('rejects when both encodings give %s', async (_, answer) => {
+    answers = { 'image/webp': answer, 'image/jpeg': answer };
     await expect(resizeImage(file)).rejects.toThrow('image-not-encoded');
+    expect(steps).toContainEqual(asJpeg);
     expect(bitmap.close).toHaveBeenCalledOnce();
   });
+
+  it.each(['image/webp', 'image/jpeg'])(
+    'refuses a result in %s over the size limit',
+    async (type) => {
+      const limit = MAX_IMAGE_MB * 1024 * 1024;
+      answers = { [type]: new Blob([new Uint8Array(limit + 1)], { type }) };
+      await expect(resizeImage(file)).rejects.toThrow('image-too-large');
+      const largest = new Blob([new Uint8Array(limit)], { type });
+      answers = { [type]: largest };
+      expect((await resizeImage(file)).blob).toBe(largest);
+    },
+  );
 
   it('rejects when there is no canvas to draw on, rather than give a blank', async () => {
     vi.mocked(HTMLCanvasElement.prototype).getContext.mockReturnValue(null);
     await expect(resizeImage(file)).rejects.toThrow('image-not-encoded');
+    expect(bitmap.close).toHaveBeenCalledOnce();
   });
 
   it('rejects when the file is not an image', async () => {

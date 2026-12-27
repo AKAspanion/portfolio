@@ -460,14 +460,33 @@ describe('uploadImage', () => {
     const { url, path } = await uploadImage('id1', image);
     expect(path).toMatch(/^blog\/id1\/[A-Za-z0-9_-]+\.webp$/);
     expect(url).toBe('https://example.com/new.webp');
-    expect(files.uploadBytes).toHaveBeenCalledExactlyOnceWith(
-      { fullPath: path },
-      image,
-      { contentType: 'image/webp' },
-    );
     expect(files.getDownloadURL).toHaveBeenCalledWith({ fullPath: path });
     expect((await uploadImage('id1', image)).path).not.toBe(path);
   });
+
+  it.each([
+    ['image/webp', /^blog\/id1\/[A-Za-z0-9_-]+\.webp$/],
+    ['image/jpeg', /^blog\/id1\/[A-Za-z0-9_-]+\.jpg$/],
+  ])('names and labels %s as what it is', async (type, name) => {
+    const file = new Blob(['image'], { type });
+    const { path } = await uploadImage('id1', file);
+    expect(path).toMatch(name);
+    expect(files.uploadBytes).toHaveBeenCalledExactlyOnceWith(
+      { fullPath: path },
+      file,
+      { contentType: type },
+    );
+  });
+
+  it.each(['image/png', 'image/svg+xml', 'constructor', ''])(
+    'refuses the type "%s" before any request',
+    async (type) => {
+      const file = new Blob(['image'], { type });
+      await expect(uploadImage('id1', file)).rejects.toThrow('bad-image-type');
+      expect(files.uploadBytes).not.toHaveBeenCalled();
+      expect(files.getDownloadURL).not.toHaveBeenCalled();
+    },
+  );
 
   it('rejects when the upload fails', async () => {
     files.uploadBytes.mockRejectedValue(failure('storage/unauthorized'));

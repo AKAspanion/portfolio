@@ -266,13 +266,22 @@ export async function deletePost(id: string): Promise<{ imagesLeft: boolean }> {
   return { imagesLeft: failures.length > 0 };
 }
 
-/** Uploads a WebP image to the post's folder. */
+/** The types resizeImage() gives, and what a file of each is named. */
+const EXTENSIONS = new Map([
+  ['image/webp', 'webp'],
+  ['image/jpeg', 'jpg'],
+]);
+
+/** Uploads a WebP or JPEG image to the post's folder, named as what it is. */
 export async function uploadImage(
   postId: string,
   file: Blob,
 ): Promise<{ url: string; path: string }> {
-  const path = `${imagesPath(postId)}/${crypto.randomUUID()}.webp`;
+  const folder = imagesPath(postId);
+  const extension = EXTENSIONS.get(file.type);
+  if (!extension) throw new Error('bad-image-type');
+  const path = `${folder}/${crypto.randomUUID()}.${extension}`;
   const image = ref(getStorage(firebaseApp()), path);
-  await uploadBytes(image, file, { contentType: 'image/webp' });
+  await uploadBytes(image, file, { contentType: file.type });
   return { url: await getDownloadURL(image), path };
 }
