@@ -2,6 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: the project's workflow policy names the executor (`run.executor`): ga:feature-build-team by default, or ga:feature-build. Follow the policy and this plan's Checkpoints. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+**Status:** complete, commits 8f211e9..f992804, 2026-12-27. Record: `docs/plans/2026-12-27-more-project-pages.record.md`
+
 **Goal:** The eight home-page projects that open another site get a page of their own at `/projects/<slug>`, like the first six, and their cards lead there.
 
 **Architecture:** The route, the served HTML, the sitemap and "More projects" already follow from `projectPages` in `src/projects.ts`. So this adds eight Markdown articles, eight entries in that list and a `page` on each card, and changes no component.
