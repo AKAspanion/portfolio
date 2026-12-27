@@ -16,7 +16,25 @@ const PROJECTS = {
   'task-manager': 'Task Manager',
   'beautiful-weather': 'Beautiful Weather',
   splitify: 'Splitify',
+  'lens-n-light': 'Lens-n-Light',
+  'video-chat-room': 'Video Chat Room',
+  'grocery-app': 'Grocery App Prototype',
+  'snake-game': 'Snake Game',
+  'notes-app': 'Notes App',
+  'feature-phone': 'Feature Phone Clone',
+  'github-user-search': 'GitHub User Search',
+  'dog-training-website': 'Dog Training Website',
 };
+
+/** The larger projects, whose articles are longer. */
+const LONGER = [
+  'ui-neumorphism',
+  'dinos-adventure',
+  'flashcards',
+  'task-manager',
+  'beautiful-weather',
+  'splitify',
+];
 
 const HOME_TITLE = 'Ankit Kumar Pandit — Software Engineer';
 const FLASHCARDS_TITLE = 'Flashcards — Ankit Kumar Pandit';
@@ -227,7 +245,9 @@ test('each public page is served with its own title, link and heading', async ({
       `https://spanion.in/projects/${slug}`,
     ]);
     expect(project.h1, slug).toEqual([name]);
-    expect(project.words, slug).toBeGreaterThanOrEqual(500);
+    expect(project.words, slug).toBeGreaterThanOrEqual(
+      LONGER.includes(slug) ? 500 : 300,
+    );
   }
 });
 

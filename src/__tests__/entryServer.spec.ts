@@ -60,9 +60,9 @@ describe('publicPages', () => {
     ]);
   });
 
-  it('makes a sitemap of eight addresses, dated for the projects', () => {
+  it('makes a sitemap of sixteen addresses, dated for the projects', () => {
     const xml = sitemapXml(publicPages);
-    expect(xml.match(/<loc>https:\/\/spanion\.in\//g)).toHaveLength(8);
+    expect(xml.match(/<loc>https:\/\/spanion\.in\//g)).toHaveLength(16);
     for (const { slug, updated } of projectPages) {
       expect(xml).toContain(
         `<loc>https://spanion.in/projects/${slug}</loc>\n    <lastmod>${updated}</lastmod>`,

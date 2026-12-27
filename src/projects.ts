@@ -155,6 +155,191 @@ export const projectPages: ProjectPage[] = [
     published: '2026-12-23',
     updated: '2026-12-23',
   },
+  {
+    slug: 'lens-n-light',
+    name: 'Lens-n-Light',
+    summary:
+      "A photographer's portfolio site with a private admin page, where the owner adds and sorts the photos visitors see.",
+    year: 2019,
+    status: 'archived',
+    technologies: ['Vue', 'Vuetify', 'Vuex', 'Firebase'],
+    links: [
+      { kind: 'live', url: 'https://lens-n-light.web.app/' },
+      { kind: 'source', url: 'https://github.com/AKAspanion/lens-n-light' },
+    ],
+    cover: {
+      src: '/images/ss/lnl.webp',
+      alt: 'The Lens-n-Light photography site, with a grid of photos of buildings and bridges',
+      width: 1920,
+      height: 1080,
+    },
+    published: '2026-12-27',
+    updated: '2026-12-27',
+  },
+  {
+    slug: 'video-chat-room',
+    name: 'Video Chat Room',
+    summary:
+      'A browser video call with no sign-up: opening the site makes a room, and anyone with its address can join.',
+    year: 2020,
+    status: 'archived',
+    technologies: ['Node', 'Express', 'Socket.IO', 'PeerJS'],
+    links: [
+      { kind: 'live', url: 'https://spanion-video-chat.onrender.com/' },
+      { kind: 'source', url: 'https://github.com/AKAspanion/zoom-clone' },
+    ],
+    cover: {
+      src: '/images/ss/chat.webp',
+      alt: 'A call in the video chat room, with six video tiles from a dark room',
+      width: 1920,
+      height: 1080,
+    },
+    published: '2026-12-27',
+    updated: '2026-12-27',
+  },
+  {
+    slug: 'grocery-app',
+    name: 'Grocery App Prototype',
+    summary:
+      'A React Native prototype of a grocery shop, from an animated welcome tour to the cart, running on made-up products.',
+    year: 2020,
+    status: 'archived',
+    technologies: ['React Native', 'Expo', 'Redux Toolkit'],
+    links: [
+      {
+        kind: 'source',
+        url: 'https://github.com/AKAspanion/react-native-grocery',
+      },
+    ],
+    cover: {
+      src: '/images/ss/grocery.webp',
+      alt: 'Five screens of the grocery app prototype: the welcome tour, the list of fruit and the cart',
+      width: 1920,
+      height: 1080,
+    },
+    published: '2026-12-27',
+    updated: '2026-12-27',
+  },
+  {
+    slug: 'snake-game',
+    name: 'Snake Game',
+    summary:
+      'The classic snake game with its whole state in Redux, drawn as a grid of plain page elements.',
+    year: 2019,
+    status: 'archived',
+    technologies: ['React', 'Redux'],
+    links: [
+      { kind: 'live', url: 'https://akaspanion.github.io/react-redux-snake/' },
+      {
+        kind: 'source',
+        url: 'https://github.com/AKAspanion/react-redux-snake',
+      },
+    ],
+    cover: {
+      src: '/images/ss/snake.webp',
+      alt: 'The snake game, with the snake, an apple and the score',
+      width: 1920,
+      height: 1080,
+    },
+    published: '2026-12-27',
+    updated: '2026-12-27',
+  },
+  {
+    slug: 'notes-app',
+    name: 'Notes App',
+    summary:
+      'A small React app for dated notes, with search, sorting and one form that both adds and edits, built as an interview task.',
+    year: 2020,
+    status: 'archived',
+    technologies: ['React', 'Redux', 'React Bootstrap'],
+    links: [
+      { kind: 'live', url: 'https://akaspanion.github.io/iarani-test/' },
+      { kind: 'source', url: 'https://github.com/AKAspanion/iarani-test' },
+    ],
+    cover: {
+      src: '/images/ss/note.webp',
+      alt: 'The notes app, with its form and calendar beside a list that has no notes yet',
+      width: 1920,
+      height: 1080,
+    },
+    published: '2026-12-27',
+    updated: '2026-12-27',
+  },
+  {
+    slug: 'feature-phone',
+    name: 'Feature Phone Clone',
+    summary:
+      "A button phone drawn in CSS that calls superheroes: type a hero's name on the number keys and see who answers.",
+    year: 2020,
+    status: 'archived',
+    technologies: ['React', 'CSS', 'Node', 'Express'],
+    links: [
+      {
+        kind: 'live',
+        url: 'https://akaspanion.github.io/ownerstown-test-app/',
+      },
+      {
+        kind: 'source',
+        url: 'https://github.com/AKAspanion/ownerstown-test-app',
+      },
+    ],
+    cover: {
+      src: '/images/ss/phone.webp',
+      alt: 'The feature phone clone, with its screen and number keys',
+      width: 1920,
+      height: 1080,
+    },
+    published: '2026-12-27',
+    updated: '2026-12-27',
+  },
+  {
+    slug: 'github-user-search',
+    name: 'GitHub User Search',
+    summary:
+      'A one-field React app that looks up a GitHub user as you type, waiting for a pause before it asks GitHub.',
+    year: 2020,
+    status: 'archived',
+    technologies: ['React', 'GitHub API', 'Testing Library'],
+    links: [
+      { kind: 'live', url: 'https://akaspanion.github.io/achimo-test/' },
+      { kind: 'source', url: 'https://github.com/AKAspanion/achimo-test' },
+    ],
+    cover: {
+      src: '/images/ss/search.webp',
+      alt: 'GitHub User Search before a search, with its empty search field',
+      width: 1920,
+      height: 1080,
+    },
+    published: '2026-12-27',
+    updated: '2026-12-27',
+  },
+  {
+    slug: 'dog-training-website',
+    name: 'Dog Training Website',
+    summary:
+      "A three-page website for a dog trainer's new academy, written by hand in HTML, CSS and a little jQuery in 2017.",
+    year: 2017,
+    status: 'archived',
+    technologies: ['HTML', 'CSS', 'jQuery'],
+    links: [
+      {
+        kind: 'live',
+        url: 'https://akaspanion.github.io/dog-training-academy-start-up/',
+      },
+      {
+        kind: 'source',
+        url: 'https://github.com/AKAspanion/dog-training-academy-start-up',
+      },
+    ],
+    cover: {
+      src: '/images/ss/paw.webp',
+      alt: 'The home page of the dog training website, with a large photo of a dog on a lead',
+      width: 1920,
+      height: 1080,
+    },
+    published: '2026-12-27',
+    updated: '2026-12-27',
+  },
 ];
 
 export function findProject(slug: string): ProjectPage | undefined {

@@ -31,6 +31,7 @@ You can't turn straight back either. If the snake is moving left or right, only 
 ## Finding room for the apple
 
 The game goes through the grid, collects every cell that isn't part of the snake, and picks one from that list at random.
+
 There is a small gap in this. The list is made before the tail has been updated, so the cell that the head has just left still counts as empty. An apple can land there, right behind the head. The very first apple is also placed without this check.
 
 ## Where it stands

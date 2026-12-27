@@ -23,12 +23,7 @@ export const legacyPaths: Record<string, string> = {
   '/exp': '/',
   '/projects/ui-nuemorphism': '/projects/ui-neumorphism',
   '/projects/flash-cards': '/projects/flashcards',
-  '/projects/lens-n-light': '/',
-  '/projects/notes-app': '/',
-  '/projects/feature-phone': '/',
-  '/projects/video-chat-room': '/',
-  '/projects/snake-game': '/',
-  '/projects/dog-training-startup': '/',
+  '/projects/dog-training-startup': '/projects/dog-training-website',
 };
 
 export const routes: RouteRecordRaw[] = [
