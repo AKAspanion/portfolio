@@ -1,7 +1,15 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { setHead } from '@/util/head';
-import { notFoundHead, type HeadMeta } from '@/util/seo';
+import type { Post } from '@/posts';
+import { readEmbeddedPost, setHead } from '@/util/head';
+import {
+  FEED_TITLE,
+  FEED_URL,
+  jsonForScript,
+  notFoundHead,
+  toEmbedded,
+  type HeadMeta,
+} from '@/util/seo';
 
 const meta: HeadMeta = {
   title: 'Flashcards',
@@ -86,5 +94,92 @@ describe('setHead', () => {
       0,
     );
     expect(document.title).toBe('');
+  });
+});
+
+describe('setHead with a feed', () => {
+  const feed = () =>
+    [
+      ...document.head.querySelectorAll(
+        'link[rel="alternate"][type="application/rss+xml"]',
+      ),
+    ].map((el) => [el.getAttribute('href'), el.getAttribute('title')]);
+
+  beforeEach(() => {
+    document.head.innerHTML = `
+      <link rel="alternate" type="application/rss+xml" href="https://old.example/rss" title="Old" />
+      <link rel="alternate" hreflang="hi" href="https://spanion.in/hi" />
+    `;
+  });
+
+  it('links the feed, and puts the old links back', () => {
+    const restore = setHead({ ...meta, feed: FEED_URL });
+    expect(feed()).toEqual([[FEED_URL, FEED_TITLE]]);
+    expect(attr('link[hreflang]', 'href')).toEqual(['https://spanion.in/hi']);
+
+    restore();
+    expect(feed()).toEqual([['https://old.example/rss', 'Old']]);
+    expect(attr('link[hreflang]', 'href')).toEqual(['https://spanion.in/hi']);
+  });
+
+  it('links no feed on a page without one', () => {
+    const restore = setHead(meta);
+    expect(feed()).toEqual([]);
+    restore();
+  });
+});
+
+describe('readEmbeddedPost', () => {
+  const post: Post = {
+    id: 'p1',
+    title: 'Goa </script>',
+    slug: 'goa-trip',
+    excerpt: 'Sea.',
+    seoTitle: '',
+    seoDescription: '',
+    cover: null,
+    tags: ['travel'],
+    lang: 'en',
+    content: { type: 'doc', content: [] },
+    status: 'published',
+    readingMinutes: 2,
+    createdAt: new Date('2026-11-01T00:00:00.000Z'),
+    updatedAt: new Date('2026-11-02T00:00:00.000Z'),
+    publishedAt: new Date('2026-11-01T00:00:00.000Z'),
+  };
+  const element = () => document.getElementById('post-data');
+
+  function embed(text: string) {
+    document.body.innerHTML = '<script id="post-data" type="application/json">';
+    const script = element();
+    if (script) script.textContent = text;
+  }
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('reads the post for its slug, once', () => {
+    embed(jsonForScript(toEmbedded(post)));
+    expect(readEmbeddedPost('goa-trip')).toEqual(post);
+    expect(element()).toBeNull();
+    expect(readEmbeddedPost('goa-trip')).toBeNull();
+  });
+
+  it.each([
+    ['another slug', jsonForScript(toEmbedded(post))],
+    ['malformed JSON', '{"slug":'],
+    ['another shape', '{"slug":"other"}'],
+    ['null', 'null'],
+  ])('gives nothing for %s, and removes the script', (_, text) => {
+    embed(text);
+    expect(readEmbeddedPost('other')).toBeNull();
+    expect(element()).toBeNull();
+  });
+
+  it('gives nothing without the script', () => {
+    document.body.innerHTML = '<div id="post-data">{}</div>';
+    expect(readEmbeddedPost('goa-trip')).toBeNull();
+    expect(element()).not.toBeNull();
   });
 });

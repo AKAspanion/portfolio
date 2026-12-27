@@ -79,6 +79,14 @@ function navigateTo(e: MouseEvent, domId: string) {
   focusSection(section);
 }
 
+/** Follows a router link, which leaves a click for a new tab to the browser. */
+function openPage(e: MouseEvent, navigate: (e: MouseEvent) => unknown) {
+  void navigate(e);
+  if (!e.defaultPrevented) return;
+  hideCursor();
+  navMenu.value = false;
+}
+
 function onKeydown(e: KeyboardEvent) {
   if (e.key === 'Escape' && navMenu.value) {
     navMenu.value = false;
@@ -132,11 +140,27 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
                 class="nav-item-container font-weight-thin my-4"
               >
                 <div class="nav-item-wrapper slide-large" :style="delay(i)">
+                  <router-link
+                    v-if="item.route"
+                    v-slot="{ href, navigate }"
+                    :to="item.route"
+                    custom
+                  >
+                    <HoverText
+                      classes="nav-item"
+                      :text="item.tooltip"
+                      :href="href"
+                      @click="openPage($event, navigate)"
+                    >
+                      {{ item.name }}
+                    </HoverText>
+                  </router-link>
                   <HoverText
+                    v-else
                     classes="nav-item"
                     :text="item.tooltip"
                     :href="`#${item.domId}`"
-                    @click="navigateTo($event, item.domId)"
+                    @click="navigateTo($event, item.domId ?? '')"
                   >
                     {{ item.name }}
                   </HoverText>

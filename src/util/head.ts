@@ -1,4 +1,5 @@
-import type { HeadMeta } from '@/util/seo';
+import type { Post } from '@/posts';
+import { FEED_TITLE, fromEmbedded, type HeadMeta } from '@/util/seo';
 
 /** Every head element that describes one page. */
 const PAGE_ELEMENTS = [
@@ -9,6 +10,7 @@ const PAGE_ELEMENTS = [
   'meta[property^="article:"]',
   'meta[name^="twitter:"]',
   'script[type="application/ld+json"]',
+  'link[rel="alternate"][type="application/rss+xml"]',
 ].join(', ');
 
 function element(tag: string, attrs: Record<string, string>): HTMLElement {
@@ -30,6 +32,16 @@ function pageElements(meta: HeadMeta): HTMLElement[] {
   }
   for (const { attr, key, content } of meta.tags) {
     elements.push(element('meta', { [attr]: key, content }));
+  }
+  if (meta.feed !== undefined) {
+    elements.push(
+      element('link', {
+        rel: 'alternate',
+        type: 'application/rss+xml',
+        href: meta.feed,
+        title: FEED_TITLE,
+      }),
+    );
   }
   for (const data of meta.jsonLd) {
     const script = element('script', { type: 'application/ld+json' });
@@ -58,4 +70,24 @@ export function setHead(meta: HeadMeta): () => void {
     document.head.append(...previous);
     document.title = previousTitle;
   };
+}
+
+/**
+ * The post the blog's function wrote into the page, when it is the one at this
+ * slug. The script is read once, so a later visit fetches the post as usual.
+ */
+export function readEmbeddedPost(slug: string): Post | null {
+  const script = document.querySelector(
+    'script#post-data[type="application/json"]',
+  );
+  if (!script) return null;
+  script.remove();
+  let data: unknown;
+  try {
+    data = JSON.parse(script.textContent);
+  } catch {
+    return null;
+  }
+  const post = fromEmbedded(data);
+  return post?.slug === slug ? post : null;
 }
