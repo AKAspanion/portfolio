@@ -9,7 +9,7 @@ import { setHead } from '@/util/head';
 import { privacyHead } from '@/util/seo';
 
 /** When the policy last changed: update it with every edit to the text. */
-const UPDATED = '2026-12-23';
+const UPDATED = '2026-12-27';
 const GOOGLE_PARTNER_SITES =
   'https://policies.google.com/technologies/partner-sites';
 const GOOGLE_AD_SETTINGS = 'https://myadcenter.google.com/';

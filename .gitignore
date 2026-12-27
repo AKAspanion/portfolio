@@ -2,6 +2,7 @@
 .firebase
 node_modules
 /dist
+functions/lib/
 
 # local env files
 .env

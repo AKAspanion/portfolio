@@ -1,5 +1,7 @@
-// The head of each page, as data: the build writes it into the HTML with
-// headHtml(), and the browser applies it with setHead() (util/head.ts).
+// The head of each page, as data: the build and the blog's function write it
+// into the HTML with headHtml(), and the browser applies it with setHead()
+// (util/head.ts). The home page loads this file, so it imports only types.
+import type { Post } from '@/posts';
 import type { ProjectPage } from '@/projects';
 
 export const SITE_URL = 'https://spanion.in';
@@ -20,12 +22,14 @@ export interface HeadTag {
 export interface HeadMeta {
   title: string;
   description: string;
-  /** null on the 404 page. */
+  /** null on the 404 page and the blog manager. */
   canonical: string | null;
   robots: string | null;
   /** Open Graph, article:* and Twitter tags, in order. */
   tags: HeadTag[];
   jsonLd: object[];
+  /** The address of the RSS feed, on the blog's pages. */
+  feed?: string;
 }
 
 interface Image {
@@ -35,7 +39,13 @@ interface Image {
   alt?: string;
 }
 
+export const BLOG_TITLE = `Blog — ${AUTHOR_NAME}`;
+export const BLOG_DESCRIPTION = `Writing by ${AUTHOR_NAME} on tech, travel and everything else.`;
+export const FEED_URL = `${SITE_URL}/blog/rss.xml`;
+export const FEED_TITLE = `${AUTHOR_NAME} — Blog`;
+
 const HOME_URL = `${SITE_URL}/`;
+const BLOG_URL = `${SITE_URL}/blog`;
 const HOME_TITLE = `${AUTHOR_NAME} — Software Engineer`;
 
 const property = (key: string, content: string): HeadTag => ({
@@ -184,6 +194,153 @@ export function projectHead(project: ProjectPage): HeadMeta {
   };
 }
 
+/** The address in its normal form when it is https, or null. */
+export function httpsUrl(value: unknown): string | null {
+  if (typeof value !== 'string' || !URL.canParse(value)) return null;
+  const url = new URL(value);
+  return url.protocol === 'https:' ? url.href : null;
+}
+
+export function pageTitle(post: Pick<Post, 'title' | 'seoTitle'>): string {
+  return `${post.seoTitle || post.title} — ${AUTHOR_NAME}`;
+}
+
+const MAX_DESCRIPTION = 160;
+
+/** The SEO description, or as many whole words of the excerpt as fit. */
+export function pageDescription(
+  post: Pick<Post, 'excerpt' | 'seoDescription'>,
+): string {
+  const { excerpt, seoDescription } = post;
+  if (seoDescription) return seoDescription;
+  if (excerpt.length <= MAX_DESCRIPTION) return excerpt;
+
+  const room = MAX_DESCRIPTION - 1;
+  const space = excerpt.lastIndexOf(' ', room);
+  const cut = excerpt
+    .slice(0, space > 0 ? space : room)
+    // Without a space, the cut can fall inside a surrogate pair.
+    .replace(/[\uD800-\uDBFF]$/, '');
+  return `${cut}…`;
+}
+
+export function postUrl(slug: string): string {
+  return `${BLOG_URL}/${slug}`;
+}
+
+/** The cover when it has an https address, and the site's logo otherwise. */
+function postImage({ cover }: Post): { image: Image; isCover: boolean } {
+  const url = httpsUrl(cover?.url);
+  if (!cover || !url) return { image: DEFAULT_IMAGE, isCover: false };
+  const { width, height, alt } = cover;
+  return { image: { url, width, height, alt }, isCover: true };
+}
+
+const breadcrumbs = (...pages: { name: string; item: string }[]) => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: pages.map((page, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    ...page,
+  })),
+});
+const HOME_CRUMB = { name: 'Home', item: HOME_URL };
+const BLOG_CRUMB = { name: 'Blog', item: BLOG_URL };
+
+export function postHead(post: Post): HeadMeta {
+  const title = pageTitle(post);
+  const description = pageDescription(post);
+  const url = postUrl(post.slug);
+  const { image, isCover } = postImage(post);
+  return {
+    title,
+    description,
+    canonical: url,
+    robots: null,
+    tags: previewTags({
+      type: 'article',
+      url,
+      title,
+      description,
+      image,
+      card: isCover ? 'summary_large_image' : 'summary',
+      extra: [
+        property('og:locale', post.lang === 'hi' ? 'hi_IN' : 'en_IN'),
+        ...(post.publishedAt
+          ? [property('article:published_time', post.publishedAt.toISOString())]
+          : []),
+        property('article:modified_time', post.updatedAt.toISOString()),
+        ...post.tags.map((tag) => property('article:tag', tag)),
+      ],
+    }),
+    jsonLd: postJsonLd(post),
+    feed: FEED_URL,
+  };
+}
+
+export function postJsonLd(post: Post): object[] {
+  const url = postUrl(post.slug);
+  const person = { '@type': 'Person', name: AUTHOR_NAME, url: HOME_URL };
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: post.title,
+      description: pageDescription(post),
+      image: postImage(post).image.url,
+      ...(post.publishedAt && {
+        datePublished: post.publishedAt.toISOString(),
+      }),
+      dateModified: post.updatedAt.toISOString(),
+      inLanguage: post.lang,
+      keywords: post.tags,
+      mainEntityOfPage: url,
+      author: person,
+      publisher: person,
+    },
+    breadcrumbs(HOME_CRUMB, BLOG_CRUMB, { name: post.title, item: url }),
+  ];
+}
+
+/** The blog list's head. Its JSON-LD needs the posts: see listJsonLd(). */
+export function listHead(opts: { tag?: string }): HeadMeta {
+  return {
+    title: BLOG_TITLE,
+    description: BLOG_DESCRIPTION,
+    canonical: BLOG_URL,
+    robots: opts.tag === undefined ? null : 'noindex, follow',
+    tags: previewTags({
+      type: 'website',
+      url: BLOG_URL,
+      title: BLOG_TITLE,
+      description: BLOG_DESCRIPTION,
+      image: DEFAULT_IMAGE,
+      card: 'summary',
+    }),
+    jsonLd: [],
+    feed: FEED_URL,
+  };
+}
+
+export function listJsonLd(posts: Pick<Post, 'title' | 'slug'>[]): object[] {
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Blog',
+      name: BLOG_TITLE,
+      description: BLOG_DESCRIPTION,
+      url: BLOG_URL,
+      blogPost: posts.map((post) => ({
+        '@type': 'BlogPosting',
+        headline: post.title,
+        url: postUrl(post.slug),
+      })),
+    },
+    breadcrumbs(HOME_CRUMB, BLOG_CRUMB),
+  ];
+}
+
 export function notFoundHead(): HeadMeta {
   return {
     title: `Page not found — ${AUTHOR_NAME}`,
@@ -206,6 +363,14 @@ const ENTITIES: Record<string, string> = {
 const escape = (value: string) =>
   value.replace(/[&<>"']/g, (char) => ENTITIES[char] ?? char);
 
+/** JSON to put in a script element: no value can close it or start a comment. */
+export function jsonForScript(value: unknown): string {
+  return JSON.stringify(value).replace(
+    /[<>&\u2028\u2029]/g,
+    (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`,
+  );
+}
+
 /** The head's HTML, safe to write into a page whatever the values hold. */
 export function headHtml(meta: HeadMeta): string {
   const lines = [
@@ -223,11 +388,87 @@ export function headHtml(meta: HeadMeta): string {
       `<meta ${attr}="${escape(key)}" content="${escape(content)}" />`,
     );
   }
+  if (meta.feed !== undefined) {
+    lines.push(
+      `<link rel="alternate" type="application/rss+xml" href="${escape(meta.feed)}" title="${escape(FEED_TITLE)}" />`,
+    );
+  }
   if (meta.jsonLd.length > 0) {
     const data = meta.jsonLd.length === 1 ? meta.jsonLd[0] : meta.jsonLd;
-    // No '<' at all, so no value can close the script element.
-    const json = JSON.stringify(data).replaceAll('<', '\\u003c');
-    lines.push(`<script type="application/ld+json">${json}</script>`);
+    lines.push(
+      `<script type="application/ld+json">${jsonForScript(data)}</script>`,
+    );
   }
   return lines.join('\n');
+}
+
+/** A post as the function writes it into its page, for the browser to read. */
+export type EmbeddedPost = Omit<
+  Post,
+  'createdAt' | 'updatedAt' | 'publishedAt'
+> & {
+  /** ISO 8601, as the other two dates. */
+  createdAt: string;
+  updatedAt: string;
+  publishedAt: string | null;
+};
+
+export function toEmbedded(post: Post): EmbeddedPost {
+  return {
+    ...post,
+    createdAt: post.createdAt.toISOString(),
+    updatedAt: post.updatedAt.toISOString(),
+    publishedAt: post.publishedAt?.toISOString() ?? null,
+  };
+}
+
+const isString = (value: unknown) => typeof value === 'string';
+const isNumber = (value: unknown) => typeof value === 'number';
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+/** A date exactly as toISOString() writes it. */
+const isIsoDate = (value: unknown) =>
+  typeof value === 'string' &&
+  !Number.isNaN(Date.parse(value)) &&
+  new Date(value).toISOString() === value;
+
+const isCover = (value: unknown) =>
+  isRecord(value) &&
+  [value.url, value.path, value.alt].every(isString) &&
+  [value.width, value.height].every(isNumber);
+
+function isEmbeddedPost(data: unknown): data is EmbeddedPost {
+  return (
+    isRecord(data) &&
+    [
+      data.id,
+      data.title,
+      data.slug,
+      data.excerpt,
+      data.seoTitle,
+      data.seoDescription,
+    ].every(isString) &&
+    (data.cover === null || isCover(data.cover)) &&
+    Array.isArray(data.tags) &&
+    data.tags.every(isString) &&
+    (data.lang === 'en' || data.lang === 'hi') &&
+    isRecord(data.content) &&
+    data.content.type === 'doc' &&
+    (data.status === 'draft' || data.status === 'published') &&
+    isNumber(data.readingMinutes) &&
+    isIsoDate(data.createdAt) &&
+    isIsoDate(data.updatedAt) &&
+    (data.publishedAt === null || isIsoDate(data.publishedAt))
+  );
+}
+
+/** The post toEmbedded() wrote, or null when the data has another shape. */
+export function fromEmbedded(data: unknown): Post | null {
+  if (!isEmbeddedPost(data)) return null;
+  return {
+    ...data,
+    createdAt: new Date(data.createdAt),
+    updatedAt: new Date(data.updatedAt),
+    publishedAt: data.publishedAt === null ? null : new Date(data.publishedAt),
+  };
 }

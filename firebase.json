@@ -36,6 +36,22 @@
         "type": 301
       }
     ],
+    "rewrites": [
+      { "source": "/blog/manage", "destination": "/app.html" },
+      { "source": "/blog/manage/**", "destination": "/app.html" },
+      {
+        "source": "/blog",
+        "function": { "functionId": "seo", "region": "asia-south1" }
+      },
+      {
+        "source": "/blog/**",
+        "function": { "functionId": "seo", "region": "asia-south1" }
+      },
+      {
+        "source": "/sitemap.xml",
+        "function": { "functionId": "seo", "region": "asia-south1" }
+      }
+    ],
     "headers": [
       {
         "source": "**",
@@ -53,9 +69,16 @@
           {
             "key": "Content-Security-Policy",
             "value": "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests"
-          },
-          { "key": "Cache-Control", "value": "no-cache" }
+          }
         ]
+      },
+      {
+        "source": "!/@(blog|sitemap.xml){,/**}",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      },
+      {
+        "source": "/blog/manage{,/**}",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
       },
       {
         "source": "/assets/**",
@@ -73,5 +96,25 @@
         ]
       }
     ]
-  }
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "storage": { "rules": "storage.rules" },
+  "emulators": {
+    "firestore": { "port": 8080 },
+    "storage": { "port": 9199 },
+    "hosting": { "port": 5000 },
+    "functions": { "port": 5001 },
+    "ui": { "enabled": false }
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "runtime": "nodejs24",
+      "predeploy": ["pnpm run build:functions"]
+    }
+  ]
 }

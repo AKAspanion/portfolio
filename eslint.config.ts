@@ -14,6 +14,7 @@ export default defineConfigWithVueTs(
 
   globalIgnores([
     '**/dist/**',
+    'functions/lib/**',
     '**/coverage/**',
     'playwright-report/**',
     'test-results/**',

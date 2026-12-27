@@ -1,0 +1,6 @@
+# Makes functions/ its own pnpm root, so the settings in ../pnpm-workspace.yaml
+# don't apply to it. Google's build installs with this file too, and pnpm fails
+# an install that leaves a dependency's install script undecided.
+allowBuilds:
+  '@firebase/util': false
+  protobufjs: false

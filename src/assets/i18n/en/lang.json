@@ -67,11 +67,11 @@
       },
       "stored": {
         "title": "What the site stores",
-        "body": "The site itself has no accounts, forms or analytics, and it sends nothing about you to a server of its own. Your browser keeps two preferences for the site in its local storage: your colour theme (dark) and your language (lang), so they are remembered on your next visit. It also keeps one marker in session storage (chunk-reload), used to reload the page once if the site was updated while it was open; it goes away when you close the tab. None of these identifies you."
+        "body": "The site has no accounts for visitors, no forms and no analytics, and it sends nothing about you to a server of its own. The only sign-in is the blog manager's, which is used by the site owner alone. Your browser keeps two preferences for the site in its local storage: your colour theme (dark) and your language (lang), so they are remembered on your next visit. It also keeps one marker in session storage (chunk-reload), used to reload the page once if the site was updated while it was open; it goes away when you close the tab. On the blog's pages, Firebase, the Google service that holds the posts, may also keep a small IndexedDB database in your browser (firebase-heartbeat-database), with the dates you opened the blog and the versions of Firebase's own software. None of these identifies you."
       },
       "ads": {
         "title": "Ads (Google AdSense)",
-        "body": "The home page and the project pages show ads from Google AdSense. To show and measure ads, Google and its partners may use cookies and similar identifiers on your device, and may collect data such as your IP address and the pages you view, whether the ads are personalised or not. This site does not receive that data. Visitors in the European Economic Area, the United Kingdom and Switzerland are first shown Google's consent message, where they can accept or decline. More is on these Google pages:"
+        "body": "The home page, the project pages and the blog show ads from Google AdSense. To show and measure ads, Google and its partners may use cookies and similar identifiers on your device, and may collect data such as your IP address and the pages you view, whether the ads are personalised or not. This site does not receive that data. Visitors in the European Economic Area, the United Kingdom and Switzerland are first shown Google's consent message, where they can accept or decline. More is on these Google pages:"
       },
       "fonts": {
         "title": "Fonts (Google Fonts)",
@@ -79,7 +79,7 @@
       },
       "hosting": {
         "title": "Hosting",
-        "body": "The site is hosted on Firebase Hosting, a Google service. It handles each request for a page and may log it, including your IP address, the time and the page requested, under Google's own terms."
+        "body": "The site is hosted on Firebase Hosting, a Google service. It handles each request for a page and may log it, including your IP address, the time and the page requested, under Google's own terms. Blog posts and their images are served from Cloud Firestore, Cloud Storage for Firebase and Cloud Functions for Firebase, also Google services, which may log each request, including your IP address, under the same terms."
       },
       "rights": {
         "title": "Your choices and rights",
@@ -94,6 +94,98 @@
       "google-partner-sites": "How Google uses information from sites that use our services",
       "google-ad-settings": "Google's ad settings"
     }
+  },
+  "blog": {
+    "title": "Blog",
+    "empty": "No posts yet",
+    "load-error": "Couldn't load posts",
+    "try-again": "Try again",
+    "load-more": "Load more",
+    "unavailable": "The blog isn't available right now",
+    "tagged": "Posts tagged {tag}",
+    "clear-tag": "Show all posts",
+    "min-read": "{n} min read",
+    "updated": "Updated {date}",
+    "share": "Share",
+    "link-copied": "Link copied",
+    "back": "Back to blog",
+    "lang-en": "English",
+    "lang-hi": "Hindi"
+  },
+  "manage": {
+    "title": "Blog manager",
+    "intro": "Sign in to write and publish posts.",
+    "sign-in": "Sign in with Google",
+    "sign-out": "Sign out",
+    "not-allowed": "This account can't manage the blog.",
+    "session-ended": "Your session has ended. Sign in again.",
+    "new-post": "New post",
+    "edit": "Edit",
+    "view": "View",
+    "col-title": "Title",
+    "col-status": "Status",
+    "col-updated": "Updated",
+    "col-published": "Published",
+    "draft": "Draft",
+    "published": "Published"
+  },
+  "editor": {
+    "title": "Title",
+    "slug": "Slug",
+    "seo-title": "SEO title",
+    "seo-description": "SEO description",
+    "seo-hint": "Leave empty to use the title or excerpt.",
+    "chars": "{n} / {max}",
+    "slug-locked": "The slug can't change once the post has been published, so its links keep working.",
+    "excerpt": "Excerpt",
+    "cover": "Cover image",
+    "cover-alt": "Cover image description",
+    "tags": "Tags",
+    "lang": "Language",
+    "body": "Body",
+    "save": "Save",
+    "publish": "Publish",
+    "unpublish": "Unpublish",
+    "delete": "Delete",
+    "confirm-delete": "Delete this post and its images? This can't be undone.",
+    "unsaved": "You have unsaved changes. Leave anyway?",
+    "slug-taken": "Another post already uses this slug.",
+    "save-failed": "Couldn't save",
+    "upload-failed": "Couldn't upload the image",
+    "publish-failed": "Couldn't publish",
+    "delete-failed": "Couldn't delete",
+    "images-left": "The post was deleted, but some images couldn't be removed.",
+    "required": "Required",
+    "too-long": "At most {max} characters",
+    "bad-slug": "Use lower-case letters, numbers and single hyphens",
+    "bad-tag": "Tags use a–z, 0–9 and -, up to 30 characters",
+    "too-many-tags": "At most 10 tags",
+    "alt-prompt": "Describe the image",
+    "caption-prompt": "Caption (optional)",
+    "link-prompt": "Link URL",
+    "bad-link": "Links must start with https://, http:// or mailto:",
+    "youtube-prompt": "YouTube link",
+    "bad-youtube": "That isn't a YouTube link",
+    "saved": "Saved"
+  },
+  "toolbar": {
+    "paragraph": "Paragraph",
+    "h2": "Heading 2",
+    "h3": "Heading 3",
+    "bold": "Bold",
+    "italic": "Italic",
+    "strike": "Strikethrough",
+    "code": "Inline code",
+    "link": "Link",
+    "bullet-list": "Bulleted list",
+    "ordered-list": "Numbered list",
+    "quote": "Quote",
+    "code-block": "Code block",
+    "image": "Image",
+    "rule": "Horizontal rule",
+    "youtube": "YouTube video",
+    "undo": "Undo",
+    "redo": "Redo"
   },
   "a11y": {
     "open-menu": "Open menu",
