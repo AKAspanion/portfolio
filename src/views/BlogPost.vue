@@ -406,6 +406,11 @@ onBeforeUnmount(() => {
   margin-top: 4px;
 }
 
+/* The editor puts an item's text in a paragraph. */
+.blog-body :deep(li > p:first-child) {
+  margin-top: 0;
+}
+
 .blog-body :deep(blockquote) {
   margin-top: 24px;
   padding-left: 20px;
