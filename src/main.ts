@@ -2,8 +2,8 @@ import { watchEffect } from 'vue';
 import { createWebHistory } from 'vue-router';
 
 import { createPortfolio } from './app';
+import { loadArticle } from './articles';
 import i18n from './plugins/i18n';
-import { loadArticle } from './projects';
 import './styles/main.css';
 import { setHead } from './util/head';
 import { pageShown } from './util/pageSwap';

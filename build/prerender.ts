@@ -7,10 +7,6 @@ import { pathToFileURL } from 'node:url';
 
 import { build, type Plugin, type ResolvedConfig, type Rollup } from 'vite';
 
-// SITE_URL in src/util/seo.ts, which the build config's TypeScript project
-// can't import from.
-const SITE_URL = 'https://spanion.in';
-
 const SEO_START = '<!-- seo:start -->';
 const SEO_END = '<!-- seo:end -->';
 const APP = '<div id="app"></div>';
@@ -39,22 +35,6 @@ export function fillShell(
     .replace(APP, () => `<div id="app">${page.html}</div>`);
 }
 
-export function sitemapXml(
-  pages: { path: string; updated: string | null }[],
-): string {
-  const urls = pages.map(({ path, updated }) => {
-    const lastmod = updated ? `\n    <lastmod>${updated}</lastmod>` : '';
-    return `  <url>\n    <loc>${SITE_URL}${path}</loc>${lastmod}\n  </url>`;
-  });
-  return [
-    '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...urls,
-    '</urlset>',
-    '',
-  ].join('\n');
-}
-
 interface Head {
   title: string;
   robots: string | null;
@@ -62,7 +42,7 @@ interface Head {
 
 /** What the plugin uses of the built src/entry-server.ts. */
 export interface ServerEntry {
-  publicPages: { path: string; file: string; updated: string | null }[];
+  publicPages: { path: string; file: string }[];
   render(path: string): Promise<{ html: string; head: Head }>;
   headHtml(head: Head): string;
 }
@@ -84,7 +64,7 @@ async function renderPage(server: ServerEntry, path: string) {
   }
 }
 
-/** Writes the pages, the 404, the empty shell and the sitemap into outDir. */
+/** Writes the pages, the 404 and the empty shell into outDir. */
 export async function writePages(
   server: ServerEntry,
   outDir: string,
@@ -124,7 +104,6 @@ export async function writePages(
       stylesheets: [],
     }),
   );
-  await write('sitemap.xml', sitemapXml(server.publicPages));
 }
 
 /** The lazy-loaded view of a page; the home view is part of the main chunk. */

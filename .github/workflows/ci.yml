@@ -26,11 +26,22 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # The function's own packages, which lint, type-check and its tests read.
+      - run: pnpm -C functions install --frozen-lockfile
       - run: pnpm run lint
       - run: pnpm run type-check
       - run: pnpm test
+      # The Firebase emulators need Java 21 or newer.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Security rules tests on the emulators
+        run: pnpm run test:rules
       - name: Production build
         run: pnpm exec vite build
+      - name: Function bundle
+        run: pnpm run build:functions
       - name: Audit shipped dependencies
         run: pnpm audit --prod --audit-level moderate
 

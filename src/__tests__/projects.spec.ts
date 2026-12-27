@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { findProject, loadArticle, projectPages } from '@/projects';
+import { loadArticle } from '@/articles';
+import { findProject, projectPages } from '@/projects';
 
 describe('projectPages', () => {
   it('holds the six projects', () => {

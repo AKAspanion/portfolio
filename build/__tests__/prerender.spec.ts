@@ -1,15 +1,10 @@
 // @vitest-environment node
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import {
-  fillShell,
-  sitemapXml,
-  writePages,
-  type ServerEntry,
-} from '../prerender.ts';
+import { fillShell, writePages, type ServerEntry } from '../prerender.ts';
 
 const SHELL = [
   '<html><head><meta name="account" content="kept" />',
@@ -66,20 +61,6 @@ describe('fillShell', () => {
   });
 });
 
-describe('sitemapXml', () => {
-  it('writes each address, with lastmod only when there is a date', () => {
-    const xml = sitemapXml([
-      { path: '/', updated: null },
-      { path: '/projects/a', updated: '2026-12-23' },
-    ]);
-    expect(xml).toContain('<loc>https://spanion.in/</loc>');
-    expect(xml).toContain(
-      '<loc>https://spanion.in/projects/a</loc>\n    <lastmod>2026-12-23</lastmod>',
-    );
-    expect(xml.match(/<lastmod>/g)).toHaveLength(1);
-  });
-});
-
 describe('writePages', () => {
   let dir = '';
   beforeEach(async () => {
@@ -104,15 +85,15 @@ describe('writePages', () => {
       }),
   ): ServerEntry => ({
     publicPages: [
-      { path: '/', file: 'index.html', updated: null },
-      { path: '/projects/a', file: 'projects/a.html', updated: '2026-12-23' },
+      { path: '/', file: 'index.html' },
+      { path: '/projects/a', file: 'projects/a.html' },
     ],
     render,
     headHtml: (meta) => `<title>${meta.title}:${meta.robots ?? ''}</title>`,
   });
   const read = (file: string) => readFile(join(dir, file), 'utf8');
 
-  it('writes every page, the 404, the empty shell and the sitemap', async () => {
+  it('writes every page, the 404 and the empty shell', async () => {
     await writePages(server(), dir, (path) => [`/assets${path}.css`]);
 
     expect(await read('index.html')).toContain('<h1>/</h1>');
@@ -126,9 +107,13 @@ describe('writePages', () => {
     expect(app).toContain('<div id="app"></div>');
     expect(app).toContain('<meta name="robots" content="noindex" />');
     expect(app).not.toContain('<title>old</title>');
-    expect(await read('sitemap.xml')).toContain(
-      '<loc>https://spanion.in/projects/a</loc>',
-    );
+    // Hosting would serve a sitemap.xml here in place of the function's.
+    expect((await readdir(dir)).sort()).toEqual([
+      '404.html',
+      'app.html',
+      'index.html',
+      'projects',
+    ]);
   });
 
   const failing: [string, ServerEntry['render'], RegExp][] = [

@@ -16,10 +16,7 @@ vi.mock('@/util/ads', () => ({ loadAds, adsLoaded: () => false }));
 const loadArticle = vi.hoisted(() =>
   vi.fn<(slug: string) => Promise<string>>(),
 );
-vi.mock('@/projects', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/projects')>()),
-  loadArticle,
-}));
+vi.mock('@/articles', () => ({ loadArticle }));
 
 const article = (slug: string) =>
   Promise.resolve(

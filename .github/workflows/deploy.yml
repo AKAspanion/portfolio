@@ -1,6 +1,7 @@
 name: Deploy
 
-# Every push to master runs the full CI suite, then deploys hosting.
+# Every push to master runs the full CI suite, then deploys the function, the
+# security rules and the indexes, and then hosting.
 on:
   push:
     branches: [master]
@@ -29,6 +30,11 @@ jobs:
     env:
       # Public site config, kept in repository Variables (Settings > Secrets and variables > Actions).
       VITE_ADSENSE_CLIENT: ${{ vars.VITE_ADSENSE_CLIENT }}
+      VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+      VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+      VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+      VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
+      VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,7 +50,10 @@ jobs:
           FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
         run: |
           missing=""
-          for v in VITE_ADSENSE_CLIENT FIREBASE_PROJECT_ID; do
+          for v in VITE_ADSENSE_CLIENT FIREBASE_PROJECT_ID \
+            VITE_FIREBASE_API_KEY VITE_FIREBASE_AUTH_DOMAIN \
+            VITE_FIREBASE_PROJECT_ID VITE_FIREBASE_STORAGE_BUCKET \
+            VITE_FIREBASE_APP_ID; do
             [ -n "${!v}" ] || missing="$missing $v"
           done
           [ "$HAS_SERVICE_ACCOUNT" = "true" ] || missing="$missing FIREBASE_SERVICE_ACCOUNT(secret)"
@@ -53,7 +62,24 @@ jobs:
             exit 1
           fi
       - run: pnpm install --frozen-lockfile
+      - run: pnpm -C functions install --frozen-lockfile
       - run: pnpm run build
+      - run: pnpm run build:functions
+      # Before hosting, whose rewrites need the function. If this fails, hosting
+      # isn't deployed and the live site stays as it was.
+      - name: Deploy the function, security rules and indexes
+        env:
+          FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+          SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/service-account.json"
+          # Runs however the step ends.
+          trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
+          (umask 077; printf '%s' "$SERVICE_ACCOUNT" > "$GOOGLE_APPLICATION_CREDENTIALS")
+          unset SERVICE_ACCOUNT
+          pnpm --ignore-workspace dlx firebase-tools@15.34.2 deploy \
+            --only functions,firestore:rules,firestore:indexes,storage \
+            --project "$FIREBASE_PROJECT_ID" --non-interactive
       - name: Deploy hosting
         uses: FirebaseExtended/action-hosting-deploy@500ac625ca2dd40cbd15f7659af953801858032a # v0.11.0
         with:

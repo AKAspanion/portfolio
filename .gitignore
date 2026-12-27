@@ -31,4 +31,4 @@ yarn-error.log*
 /node_modules/.tmp
 
 # Firebase CLI
-firebase-debug.log
+*-debug.log
