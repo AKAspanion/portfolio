@@ -4,8 +4,9 @@ import { renderToString } from 'vue/server-renderer';
 import { createMemoryHistory, type RouteLocationNormalized } from 'vue-router';
 
 import { createPortfolio } from '@/app';
+import { loadArticle } from '@/articles';
 import i18n from '@/plugins/i18n';
-import { findProject, loadArticle, projectPages } from '@/projects';
+import { findProject, projectPages } from '@/projects';
 import {
   homeHead,
   notFoundHead,
@@ -25,17 +26,14 @@ export interface PublicPage {
   path: string;
   /** The file it is written to, under the build's output folder. */
   file: string;
-  /** When its content last changed, for the sitemap. */
-  updated: string | null;
 }
 
 export const publicPages: PublicPage[] = [
-  { path: '/', file: 'index.html', updated: null },
-  { path: '/privacy', file: 'privacy.html', updated: null },
-  ...projectPages.map(({ slug, updated }) => ({
+  { path: '/', file: 'index.html' },
+  { path: '/privacy', file: 'privacy.html' },
+  ...projectPages.map(({ slug }) => ({
     path: `/projects/${slug}`,
     file: `projects/${slug}.html`,
-    updated,
   })),
 ];
 

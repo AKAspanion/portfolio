@@ -29,8 +29,12 @@ The site is a single-page app: every path was served the same `index.html`, so a
 
 - Code that runs while a page renders can't touch the browser: it moves to `onMounted` or gets an `import.meta.env.SSR` guard.
 - A new public route goes in `publicPages` (`src/entry-server.ts`), gets its head in `headFor()` there, and its view in `viewOf()` in `build/prerender.ts`, which links its stylesheet ([[findings/prerender-unknown-route-stylesheet]]).
-- The built files include `404.html`, `app.html` (the app with no page content, `noindex`, for pages filled in elsewhere) and `sitemap.xml`.
+- The built files include `404.html` and `app.html` (the app with no page content, `noindex`, for pages filled in elsewhere, as the blog's function does). The blog's pages are not prerendered, and the build writes no sitemap ([[decisions/blog-seo-function]]).
 - What Hosting does with these files is in [[integrations/firebase-hosting]].
+
+## History
+
+- 2026-12-28: the build also wrote `sitemap.xml`; now the blog's function writes it, because it lists posts published without a build.
 
 ## Assumed
 

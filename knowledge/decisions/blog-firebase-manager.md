@@ -29,7 +29,11 @@ Chosen because the owner wants a manager they can upload from anywhere, phone in
 
 - This is the site's first runtime backend and first sign-in: Firebase Authentication, Firestore and Storage join Hosting, with security rules that let anyone read published posts and only the owner write.
 - Blog content is read at runtime from Firestore, not bundled from JSON, so [[data/model]] no longer describes all of the site's content.
-- The privacy and header picture in [[security/data-protection]] changes: the Content-Security-Policy and the list of third parties the browser contacts must allow Firebase.
+- The privacy picture in [[security/data-protection]] changes: the browser contacts Firebase on blog pages. The Content-Security-Policy needed no change, since it doesn't limit scripts, connections, images or frames.
+
+## History
+
+- 2026-12-28: said the Content-Security-Policy must be changed to allow Firebase; it limits none of what Firebase needs, so it wasn't.
 
 ## Sources
 

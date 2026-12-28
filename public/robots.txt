@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /blog/manage
 
 Sitemap: https://spanion.in/sitemap.xml

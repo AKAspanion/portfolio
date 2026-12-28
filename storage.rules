@@ -1,0 +1,24 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // The same check as in firestore.rules.
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email == 'panditankit1995@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    match /blog/{postId}/{file} {
+      // Anyone who has an image's unguessable address can open it, a draft's
+      // too, but only the owner can list a post's images.
+      allow get: if true;
+      allow list: if isOwner();
+      allow create, update: if isOwner()
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('^image/.*$');
+      allow delete: if isOwner();
+    }
+  }
+}

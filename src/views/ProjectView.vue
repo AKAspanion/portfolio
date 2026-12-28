@@ -12,10 +12,11 @@ import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { useTheme } from 'vuetify';
 
+import { loadArticle } from '@/articles';
 import HoverText from '@/components/HoverText.vue';
 import SiteFooter from '@/components/SiteFooter.vue';
 import { projectLinkIcons } from '@/icons';
-import { findProject, loadArticle, projectPages } from '@/projects';
+import { findProject, projectPages } from '@/projects';
 import { useUiStore } from '@/stores/ui';
 import { loadAds } from '@/util/ads';
 import { setHead } from '@/util/head';

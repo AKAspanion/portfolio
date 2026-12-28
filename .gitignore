@@ -2,6 +2,7 @@
 .firebase
 node_modules
 /dist
+functions/lib/
 
 # local env files
 .env
@@ -30,4 +31,4 @@ yarn-error.log*
 /node_modules/.tmp
 
 # Firebase CLI
-firebase-debug.log
+*-debug.log

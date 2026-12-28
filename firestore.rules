@@ -1,0 +1,111 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // The same check as in storage.rules.
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email == 'panditankit1995@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isText(value, min, max) {
+      return value is string && value.size() >= min && value.size() <= max;
+    }
+
+    // The limits below are POST_LIMITS in src/posts.ts, and the patterns are
+    // the ones in src/util/slug.ts.
+    function isSlug(value) {
+      return isText(value, 1, 100)
+        && value.matches('^[a-z0-9]+(-[a-z0-9]+)*$')
+        && value != 'manage';
+    }
+
+    // Rules have no loops, so each of the ten places is checked by itself.
+    function isTagAt(tags, i) {
+      return tags.size() <= i
+        || (tags[i] is string && tags[i].matches('^[a-z0-9-]{1,30}$'));
+    }
+    function isTags(tags) {
+      return tags is list && tags.size() <= 10
+        && isTagAt(tags, 0) && isTagAt(tags, 1) && isTagAt(tags, 2)
+        && isTagAt(tags, 3) && isTagAt(tags, 4) && isTagAt(tags, 5)
+        && isTagAt(tags, 6) && isTagAt(tags, 7) && isTagAt(tags, 8)
+        && isTagAt(tags, 9);
+    }
+
+    function isLength(value) {
+      return value is int && value >= 1 && value <= 10000;
+    }
+    // The file is in the post's own folder in Storage: blog/<postId>/<file>.
+    function isCoverPath(value, postId) {
+      return value is string
+        && value.split('/').size() == 3
+        && value.split('/')[0] == 'blog'
+        && value.split('/')[1] == postId
+        && value.split('/')[2].size() > 0;
+    }
+    function isCover(cover, postId) {
+      return cover == null
+        || (cover is map
+          && cover.keys().hasOnly(['url', 'path', 'alt', 'width', 'height'])
+          && cover.keys().hasAll(['url', 'path', 'alt', 'width', 'height'])
+          && cover.url is string && cover.url.matches('^https://.+$')
+          && isCoverPath(cover.path, postId)
+          && isText(cover.alt, 1, 200)
+          && isLength(cover.width)
+          && isLength(cover.height));
+    }
+
+    function fields() {
+      return ['title', 'slug', 'excerpt', 'seoTitle', 'seoDescription',
+        'cover', 'tags', 'lang', 'content', 'status', 'readingMinutes',
+        'createdAt', 'updatedAt', 'publishedAt'];
+    }
+
+    /** Every rule on a post but the ones on createdAt and publishedAt. */
+    function isPost(post, postId) {
+      return post.keys().hasOnly(fields()) && post.keys().hasAll(fields())
+        && isText(post.title, 1, 200)
+        && isSlug(post.slug)
+        && isText(post.excerpt, 1, 300)
+        && isText(post.seoTitle, 0, 70)
+        && isText(post.seoDescription, 0, 160)
+        && isCover(post.cover, postId)
+        && isTags(post.tags)
+        && post.lang in ['en', 'hi']
+        && post.content is map && post.content.type == 'doc'
+        && post.status in ['draft', 'published']
+        && post.readingMinutes is int && post.readingMinutes >= 1
+        && post.updatedAt == request.time;
+    }
+
+    // A post gets its publication date when it is first published, not before.
+    function isFirstDate(post) {
+      return post.status == 'published'
+        ? post.publishedAt == request.time
+        : post.publishedAt == null;
+    }
+
+    match /posts/{postId} {
+      allow read: if resource.data.status == 'published' || isOwner();
+
+      allow create: if isOwner()
+        && isPost(request.resource.data, postId)
+        && request.resource.data.createdAt == request.time
+        && isFirstDate(request.resource.data);
+
+      // Once published, the date and the address stay, even in a draft again.
+      allow update: if isOwner()
+        && isPost(request.resource.data, postId)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && (resource.data.publishedAt == null
+          ? isFirstDate(request.resource.data)
+          : request.resource.data.publishedAt == resource.data.publishedAt
+            && request.resource.data.slug == resource.data.slug);
+
+      allow delete: if isOwner();
+    }
+  }
+}

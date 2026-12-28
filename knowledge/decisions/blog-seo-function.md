@@ -31,6 +31,7 @@ Chosen because it is the only option that gives every crawler and preview bot th
 - The function reads Firestore with admin rights, which bypass the security rules, so it must filter on `status == 'published'` itself.
 - The build stops writing its own sitemap in the same deploy: Hosting serves a real file before any rewrite, so it would hide the function's.
 - A new post reaches crawlers within the edge cache's ten minutes.
+- How the function answers each address is in [[apps/seo-function]].
 
 ## History
 
@@ -38,6 +39,9 @@ Chosen because it is the only option that gives every crawler and preview bot th
 
 ## Sources
 
+- `functions/src/index.ts`
+- `functions/src/shell.ts`
+- `functions/src/pages.ts`
 - `docs/specs/2026-11-03-blog.md`
 - `src/util/seo.ts`
 - `build/prerender.ts`

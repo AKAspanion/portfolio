@@ -79,6 +79,14 @@ function navigateTo(e: MouseEvent, domId: string) {
   focusSection(section);
 }
 
+/** Follows a router link, which leaves a click for a new tab to the browser. */
+function openPage(e: MouseEvent, navigate: (e: MouseEvent) => unknown) {
+  void navigate(e);
+  if (!e.defaultPrevented) return;
+  hideCursor();
+  navMenu.value = false;
+}
+
 function onKeydown(e: KeyboardEvent) {
   if (e.key === 'Escape' && navMenu.value) {
     navMenu.value = false;
@@ -91,10 +99,21 @@ const menu = ref<HTMLElement>();
 watch(navMenu, async (open) => {
   if (!open) return;
   await nextTick();
+  // Where it was scrolled to last time would hide the item that takes focus.
+  if (menu.value) menu.value.scrollTop = 0;
   menu.value
     ?.querySelector<HTMLElement>('.nav-item')
     ?.focus({ preventScroll: true });
 });
+
+/**
+ * The page's smooth scrolling takes every wheel turn that reaches the window,
+ * so a menu too tall for its screen keeps its own.
+ */
+function onWheel(e: WheelEvent) {
+  const el = e.currentTarget as HTMLElement;
+  if (el.scrollHeight > el.clientHeight) e.stopPropagation();
+}
 
 onMounted(() => document.addEventListener('keydown', onKeydown));
 onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
@@ -109,6 +128,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
     :style="{ background: theme.current.value.dark ? '#000000' : '#FFFFFF' }"
     :inert="!navMenu"
     :aria-hidden="!navMenu"
+    @wheel="onWheel"
   >
     <div class="mb-auto">
       <v-row density="compact">
@@ -132,11 +152,27 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
                 class="nav-item-container font-weight-thin my-4"
               >
                 <div class="nav-item-wrapper slide-large" :style="delay(i)">
+                  <router-link
+                    v-if="item.route"
+                    v-slot="{ href, navigate }"
+                    :to="item.route"
+                    custom
+                  >
+                    <HoverText
+                      classes="nav-item"
+                      :text="item.tooltip"
+                      :href="href"
+                      @click="openPage($event, navigate)"
+                    >
+                      {{ item.name }}
+                    </HoverText>
+                  </router-link>
                   <HoverText
+                    v-else
                     classes="nav-item"
                     :text="item.tooltip"
                     :href="`#${item.domId}`"
-                    @click="navigateTo($event, item.domId)"
+                    @click="navigateTo($event, item.domId ?? '')"
                   >
                     {{ item.name }}
                   </HoverText>
@@ -217,7 +253,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
             </li>
           </ul>
         </v-col>
-        <v-col cols="12" md="3">
+        <v-col cols="12" md="3" class="copy-item-container">
           <div
             :class="{ 'mb-4': xs }"
             class="type-overline font-weight-medium text-sm-right copy-item-wrapper slide-large"
@@ -309,5 +345,19 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
   .nav-container {
     margin-top: 0px;
   }
+}
+</style>
+
+<style scoped>
+/* A short screen can't hold every item: the menu scrolls rather than cut any
+   off. */
+.nav-menu-container {
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+/* Waiting below, it mustn't make the menu scroll as it slides in. */
+.copy-item-container {
+  overflow: hidden;
 }
 </style>

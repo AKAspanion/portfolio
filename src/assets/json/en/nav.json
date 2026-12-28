@@ -34,5 +34,11 @@
     "name": "contact",
     "domId": "contact",
     "tooltip": "get in touch with me"
+  },
+  {
+    "id": 6,
+    "name": "blog",
+    "route": "/blog",
+    "tooltip": "read my blog"
   }
 ]

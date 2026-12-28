@@ -4,8 +4,6 @@ import { describe, expect, it } from 'vitest';
 import { publicPages, render } from '@/entry-server';
 import { projectPages } from '@/projects';
 
-import { sitemapXml } from '../../build/prerender';
-
 // The build renders these pages in Node. The project pages are left to the
 // build itself, which fails for one that doesn't render.
 describe('render', () => {
@@ -58,15 +56,5 @@ describe('publicPages', () => {
         `projects/${slug}.html`,
       ]),
     ]);
-  });
-
-  it('makes a sitemap of sixteen addresses, dated for the projects', () => {
-    const xml = sitemapXml(publicPages);
-    expect(xml.match(/<loc>https:\/\/spanion\.in\//g)).toHaveLength(16);
-    for (const { slug, updated } of projectPages) {
-      expect(xml).toContain(
-        `<loc>https://spanion.in/projects/${slug}</loc>\n    <lastmod>${updated}</lastmod>`,
-      );
-    }
   });
 });

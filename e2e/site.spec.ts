@@ -125,12 +125,15 @@ test('has no serious accessibility violations', async ({ page }) => {
   await expectNoSeriousViolations(page);
 });
 
-test('static files are served as text', async ({ request }) => {
-  for (const path of ['/robots.txt', '/sitemap.xml']) {
-    const res = await request.get(path);
-    expect(res.ok(), path).toBe(true);
-    expect(await res.text(), path).not.toContain('<!doctype html>');
-  }
+// The sitemap comes from the blog's function, which this server doesn't run.
+test('robots.txt keeps the blog manager out and names the sitemap', async ({
+  request,
+}) => {
+  const res = await request.get('/robots.txt');
+  expect(res.ok()).toBe(true);
+  const lines = (await res.text()).split('\n');
+  expect(lines).toContain('Disallow: /blog/manage');
+  expect(lines).toContain('Sitemap: https://spanion.in/sitemap.xml');
 });
 
 test('menu links on the 404 page go to the right home section', async ({
@@ -222,14 +225,4 @@ test('privacy page opens directly, is indexable and has no ads or violations', a
   expect(adRequests).toHaveLength(0);
   expect(unexpected(errors)).toEqual([]);
   await expectNoSeriousViolations(page);
-});
-
-test('privacy page is listed in the sitemap, served as text', async ({
-  request,
-}) => {
-  const res = await request.get('/sitemap.xml');
-  expect(res.ok()).toBe(true);
-  const body = await res.text();
-  expect(body).not.toContain('<!doctype html>');
-  expect(body).toContain('<loc>https://spanion.in/privacy</loc>');
 });

@@ -46,10 +46,38 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/views/PrivacyPolicy.vue'),
   },
   {
+    path: '/blog',
+    name: 'blog',
+    component: () => import('@/views/BlogList.vue'),
+  },
+  // `manage` is a reserved slug, so no post can have this address.
+  {
+    path: '/blog/manage',
+    name: 'blog-manage',
+    component: () => import('@/views/BlogManage.vue'),
+  },
+  {
+    path: '/blog/manage/:id',
+    name: 'blog-editor',
+    component: () => import('@/views/BlogEditor.vue'),
+  },
+  {
+    path: '/blog/:slug',
+    name: 'blog-post',
+    component: () => import('@/views/BlogPost.vue'),
+  },
+  {
     path: '/:pathMatch(.*)*',
     name: 'not-found',
     component: () => import('@/views/NotFound.vue'),
   },
+];
+
+/** The screens that must not carry ads, by route name. */
+export const adFreeRoutes: readonly string[] = [
+  'not-found',
+  'blog-manage',
+  'blog-editor',
 ];
 
 const RELOAD_KEY = 'chunk-reload';
@@ -57,10 +85,15 @@ const RELOAD_KEY = 'chunk-reload';
 // Both guards reload the page, so only the browser needs them (see makeRouter).
 function addReloadGuards(router: Router): void {
   // The AdSense script can't be removed from a page once loaded. If the
-  // visitor goes back from the home page to a 404, load that page fresh so it
-  // carries no ads.
+  // visitor goes from a page with ads to a screen that must have none, such as
+  // the 404, load that screen fresh.
   router.afterEach((to, from, failure) => {
-    if (!failure && to.name === 'not-found' && from.name && adsLoaded()) {
+    if (
+      !failure &&
+      adFreeRoutes.includes(String(to.name)) &&
+      from.name &&
+      adsLoaded()
+    ) {
       window.location.reload();
     }
   });
@@ -97,7 +130,10 @@ const scrollBehavior: RouterScrollBehavior = async (to, from, saved) => {
   }
   // A first load stays where the browser put it, and a move within a page,
   // such as the logo's scroll back to the top, is left to the page.
-  if (from === START_LOCATION || to.path === from.path) return false;
+  // The blog's tag filter is a page of its own, though only the query changes.
+  const filtered = to.name === 'blog' && to.query.tag !== from.query.tag;
+  if (from === START_LOCATION || (to.path === from.path && !filtered))
+    return false;
   // Not before the old page has slid away, or it would jump as it goes. The
   // home page scrolls on to its section itself.
   await whenPageShown();

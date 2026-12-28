@@ -3,10 +3,12 @@
   "include": [
     "vite.config.*",
     "vitest.config.*",
+    "vitest.rules.config.*",
     "playwright.config.*",
     "eslint.config.*",
     "build/**/*",
-    "e2e/**/*"
+    "e2e/**/*",
+    "rules/**/*"
   ],
   "compilerOptions": {
     "noEmit": true,

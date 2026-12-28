@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import en from '@/assets/i18n/en/lang.json';
+import hi from '@/assets/i18n/hi/lang.json';
 import { useUiStore } from '@/stores/ui';
 import { mountWithApp } from '@/test/mount';
 
@@ -121,7 +123,56 @@ describe('PrivacyPolicy', () => {
 
   it('shows the last-updated date', async () => {
     const { wrapper } = await mountWithApp(PrivacyPolicy, {}, '/privacy');
-    expect(wrapper.text()).toContain('Last updated: December 23, 2026');
+    expect(wrapper.text()).toContain('Last updated: December 28, 2026');
     wrapper.unmount();
+  });
+});
+
+describe('what the policy says about the blog', () => {
+  const FIREBASE = [
+    'Cloud Firestore',
+    'Cloud Storage for Firebase',
+    'Cloud Functions for Firebase',
+  ];
+
+  it.each([
+    ['English', en, 'site owner alone', 'accounts for visitors'],
+    ['Hindi', hi, 'सिर्फ़ साइट का मालिक', 'विज़िटर के लिए कोई अकाउंट नहीं'],
+  ])('names the only sign-in (%s)', (_name, lang, owner, noAccounts) => {
+    const { body } = lang.privacy.sections.stored;
+    expect(body).toContain(owner);
+    expect(body).toContain(noAccounts);
+  });
+
+  it.each([
+    ['English', en],
+    ['Hindi', hi],
+  ])('names what Firebase keeps in the browser (%s)', (_name, lang) => {
+    const { body } = lang.privacy.sections.stored;
+    expect(body).toContain('IndexedDB');
+    expect(body).toContain('firebase-heartbeat-database');
+  });
+
+  it.each([
+    ['English', en, 'The home page, the project pages and the blog show ads'],
+    ['Hindi', hi, 'होम पेज, प्रोजेक्ट पेजों और ब्लॉग पर'],
+  ])('says where ads show (%s)', (_name, lang, where) => {
+    expect(lang.privacy.sections.ads.body).toContain(where);
+  });
+
+  it.each([
+    ['English', en, 'may log each request, including your IP address'],
+    ['Hindi', hi, 'हर अनुरोध को लॉग कर सकती हैं, जिसमें आपका IP पता'],
+  ])('names the services that hold the posts (%s)', (_name, lang, logs) => {
+    const { body } = lang.privacy.sections.hosting;
+    for (const service of FIREBASE) expect(body).toContain(service);
+    expect(body).toContain(logs);
+  });
+
+  it.each([
+    ['English', en, 'your browser loads it from YouTube'],
+    ['Hindi', hi, 'आपका ब्राउज़र उसे YouTube से लोड करता है'],
+  ])('says a video contacts YouTube (%s)', (_name, lang, loads) => {
+    expect(lang.privacy.sections.hosting.body).toContain(loads);
   });
 });

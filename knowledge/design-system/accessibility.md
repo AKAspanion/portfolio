@@ -18,12 +18,13 @@ verified: human:ankitp@geekyants.com
 - **Decoration is hidden.** The animated cursor, progress rings and decorative images are `aria-hidden` or have empty `alt`.
 - **Reduced motion.** With `prefers-reduced-motion: reduce`, CSS animations and transitions are cut to near zero (`main.css`) and wheel smoothing is not installed (`src/util/smoothScroll.ts`).
 - **Language.** `<html lang>` follows the chosen locale (`src/main.ts`). A project article and its English facts are marked `lang="en"` (`src/views/ProjectView.vue`).
-- **Without JavaScript** each public page's text is in its HTML ([[decisions/prerendered-pages]]). The menu button still shows there ([[findings/menu-button-shows-without-javascript]]).
-- **Scrolling boxes are reachable.** A long code block in an article scrolls sideways, so it gets `tabindex` for the keyboard (`ProjectView.vue`).
-- **A failed load is announced** with `role="alert"` and a button to try again (`ProjectView.vue`).
+- **Without JavaScript** each prerendered page's text is in its HTML ([[decisions/prerendered-pages]]), and a blog post's too ([[apps/seo-function]]); the blog list's is not. The menu button still shows there ([[findings/menu-button-shows-without-javascript]]).
+- **Scrolling boxes are reachable.** A long code block in an article scrolls sideways, so it gets `tabindex` for the keyboard (`ProjectView.vue`, `BlogPost.vue`).
+- **A failed load is announced** with `role="alert"` and a button to try again (`ProjectView.vue` and the blog's screens).
 
 ## History
 
+- 2026-12-28: every public page's text was in its HTML; now the blog list's isn't. See [Blog](../features/blog.md).
 - 2026-12-23: the no-JavaScript fallback was a `<noscript>` message with profile links; now each page's text is in its HTML, because the pages are rendered at build time. See [Public pages are rendered to HTML at build time](../decisions/prerendered-pages.md).
 
 ## Sources

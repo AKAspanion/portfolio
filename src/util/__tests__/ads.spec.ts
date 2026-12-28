@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createAdsLoader } from '../ads';
 
@@ -25,6 +25,21 @@ describe('createAdsLoader', () => {
     expect(scripts[0]?.src).toContain('client=ca-pub-1234567890123456');
     expect(scripts[0]?.async).toBe(true);
     expect(scripts[0]?.crossOrigin).toBe('anonymous');
+  });
+
+  it('reloads the page only once the script was added', () => {
+    const reload = vi.fn();
+    vi.stubGlobal('location', { ...window.location, reload });
+    const { loadAds, reloadIfAdsLoaded } = createAdsLoader({
+      client: 'ca-pub-1234567890123456',
+      enabled: true,
+    });
+    reloadIfAdsLoaded();
+    expect(reload).not.toHaveBeenCalled();
+    loadAds();
+    reloadIfAdsLoaded();
+    expect(reload).toHaveBeenCalledOnce();
+    vi.unstubAllGlobals();
   });
 
   it('does nothing without a client id', () => {

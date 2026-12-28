@@ -50,7 +50,10 @@ export interface Skill {
 export interface NavItem {
   id: number;
   name: string;
-  domId: string;
+  /** The home section it scrolls to, or else `route` is set. */
+  domId?: string;
+  /** The page it opens. */
+  route?: string;
   tooltip: string;
 }
 

@@ -1,12 +1,12 @@
 <!-- GA-WORKFLOW:START -->
-<!-- ga:rules da176275b5fe -->
+<!-- ga:rules eae1805a6779 -->
 
 ## How work flows here
 
 Use these skills without being asked; the developer shouldn't have to name them. Say in one line which one you're using and why, so they can redirect you.
 
 - **A product's first screens, or whenever the look isn't decided:** `ga:design-brief` writes a design brief and a ready-to-paste prompt, for Claude Design or a design team. The finished design comes back through `ga:feature-screens`. Start from the landing page and the main flow, not a single feature.
-- **Optional steps are suggested, never run unasked.** Beyond a plan for multi-step work, the end checks and the knowledge, every step is the developer's to take: test-first, screens first, a spec, a grill, the final and security review, a video on the merge request, a worktree. Offer the ones that fit a change in one line, run a step on their yes or when their own step (`workflow show`, "yours") says so, and record each answer with `ga.mjs workflow choice <step> yes|no` (`--always` for always or never): their answers become the way ga:autopilot works for them.
+- **Optional steps are suggested, never run unasked.** Beyond a plan for multi-step work, the end checks and the knowledge, every step is the developer's to take: test-first, screens first, a spec, a grill, the final and security review, the acceptance check, a video on the merge request, a worktree. Offer the ones that fit a change in one line, run a step on their yes or when their own step (`workflow show`, "yours") says so, and record each answer with `ga.mjs workflow choice <step> yes|no` (`--always` for always or never): their answers become the way ga:autopilot works for them.
 - **House rules:** before writing code, read `knowledge/project/conventions.md` when it exists, and follow it. Where the code you're changing does otherwise, say so rather than picking one.
 - **While building:** `ga:debug` when something fails and the cause isn't obvious.
 - **Where a plan run stands:** `ga.mjs run status` reads each run's ledger: tasks done out of the plan's total, the task in hand and its fix round, the checkpoints, rulings and provisional rulings so far. Run it when the developer asks how far the work has got, rather than piecing it together.
@@ -47,6 +47,7 @@ Set in `.ga/config.json` under `workflow`. `/ga:workflow` asks the developer and
 - A Minor finding never enters a fix round: record it in the ledger as `Task <N>: minor (deferred): <one-liner>`, and the final review decides which must be fixed before merge.
 - The final review uses no extra review agents.
 - Screens are compared with the design at 390 and 1280 pixels wide.
+- Once a plan's every task is built, offer the acceptance check, in the same AskUserQuestion call as the review's question when that is asked too, so it is one stop: "Check every acceptance case in the running app now?", with **Yes, always**, **Yes, this time**, **No, this time**, **No, never**. Record it with `ga.mjs workflow choice acceptance yes|no`, adding `--always` for "always" and "never". On a yes, `ga-acceptance-checker`, which built none of it, tries every **Acceptance:** case of the plan in the running app and says passed, failed or not checked, each with its evidence (ga:feature-build-team's acceptance-check.md). A failed case is fixed in one round, then only the failed ones are tried again; one still failing is said, never hidden. An unattended or headless run asks nothing: it follows the developer's pattern, and with none it skips the check and its final message says so.
 - A task runs no checks: only the tests it writes, each alone, by name, to watch it fail and then pass. Every check runs once, at the end.
 - Before the work is done, run smoke (`ga.mjs run smoke --since <the branch's base>`: the apps and the routes the branch adds start and answer, and no app's latest compile failed), typecheck (`pnpm run type-check`) and lint (`pnpm run lint`). Run those for what the branch changed, in one command: `ga.mjs run checks --since <the branch's base> --only typecheck,lint --run` runs each, narrowed to the packages it changed and those that depend on them, and fails only on an error in a file the branch changed; one only in files it didn't touch is `pre-existing`, said in the merge request, not fixed here. Test and e2e run only when the developer asks ("run the tests", "run e2e", "run all checks"): `ga.mjs run checks --since <the branch's base> --only <checks>` gives each command, narrowed to what changed. Then `ga:verify`: read the output, don't assume it.
 - Commit at the end of each step: each spec, each approved design, each task. In a plan run the implementer commits its task, and the task is complete then. Stage the step's files by name, never `git add -A`, with the knowledge that describes them in the same commit.
@@ -55,7 +56,7 @@ Set in `.ga/config.json` under `workflow`. `/ga:workflow` asks the developer and
 - Branch from, and merge back into, `master`. Until ga's own setup is on `master` (`git cat-file -e master:.ga/config.json` fails), branch from the branch that holds it, and say so: a branch cut from `master` then has no `knowledge/` and no `.ga/`.
 - Ask before pushing.
 - Ask before opening a merge request.
-- At the finish, when the branch changed something a person sees (`pr-video.mjs status`: `video` true; never for tooling, backend or config only), offer a video of the feature and its screens in the merge request: the project's Playwright MCP films each browser check (`.ga/playwright-mcp.json`) and an app's end-to-end tests run as `pr-video.mjs record --app <app> --base <base>`, so it is mostly filmed already (`pr-video.mjs status`). On a yes, record only what is missing and open the merge request with `pr-video.mjs attach --body`'s markdown in it. Record the answer with `ga.mjs workflow choice video yes|no`, adding `--always` when they say always or never.
+- At the finish, when the branch changed something a person sees (`pr-video.mjs status`: `video` true; never for tooling, backend or config only), offer a video of the feature and its screens in the merge request: the project's Playwright MCP films each browser check (`.playwright-mcp.json`) and an app's end-to-end tests run as `pr-video.mjs record --app <app> --base <base>`, so it is mostly filmed already (`pr-video.mjs status`). On a yes, record only what is missing and open the merge request with `pr-video.mjs attach --body`'s markdown in it. Record the answer with `ga.mjs workflow choice video yes|no`, adding `--always` when they say always or never.
 - Keep the branch's commits as they are when it's finished; don't squash.
 - No task edits the knowledge base: each task's report lists the concepts it changed. Once the code is final (the final review's fixes committed), one agent writes them all and runs the knowledge gates, in this checkout, while the end checks run (ga:feature-ship's after-finish.md, Before the push). Its commit is on the branch before the push: the knowledge goes in the merge request with the code.
 - The knowledge job runs `knowledge stale` over the branch and rereads and fixes each concept it lists, or records it as still true.
@@ -63,7 +64,7 @@ Set in `.ga/config.json` under `workflow`. `/ga:workflow` asks the developer and
 - Specs are written to `docs/specs/<YYYY-MM-DD>-<topic>.md`.
 - Plans are written to `docs/plans/<YYYY-MM-DD>-<topic>.md`. A run's working files (ledger, briefs, reports, review diffs) live in `.ga/runs/<plan>/`, which git ignores.
 - When a run finishes, keep its ledger beside the plan as `<plan>.record.md`, and delete the rest of `.ga/runs/<plan>/`.
-- Start subagents by these agent types, whose model the policy fixes, rather than choosing one yourself: `ga-implementer` (sonnet), `ga-reviewer` (opus), `ga-security-reviewer` (opus), `ga-final-reviewer` (opus), `ga-explorer` (sonnet). Security-sensitive tasks go to `ga-security-reviewer` for review.
+- Start subagents by these agent types, whose model the policy fixes, rather than choosing one yourself: `ga-implementer` (sonnet), `ga-reviewer` (opus), `ga-security-reviewer` (opus), `ga-final-reviewer` (opus), `ga-acceptance-checker` (sonnet), `ga-explorer` (sonnet). Security-sensitive tasks go to `ga-security-reviewer` for review.
 
 Never configurable, whatever the project sets:
 
@@ -129,12 +130,13 @@ _Sections other than project/ and apps/ are listed by folder. Follow `knowledge/
 
 ### apps
 
+- [seo (blog function)](knowledge/apps/seo-function.md) _(Application)_ — The Cloud Function in functions/ that answers the blog's public pages, the sitemap and the RSS feed by filling the live app.html, and how it is bundled and cached.
 - [spanion-portfolio (web)](knowledge/apps/spanion-portfolio.md) _(Application)_ — The portfolio web app at the repository root — Vue 3, Vite, Vuetify, Pinia, Vue Router and vue-i18n in TypeScript.
 
 ### project
 
-- [Architecture](knowledge/project/architecture.md) _(Architecture)_ — A static Vue 3 single-page app on Firebase Hosting with no backend, its public pages rendered to HTML at build time — startup order, data flow to screen, scrolling and the build steps.
+- [Architecture](knowledge/project/architecture.md) _(Architecture)_ — A Vue 3 single-page app on Firebase Hosting, static but for the blog's Firebase services and one Cloud Function — startup order, data flow to screen, scrolling and the build steps.
 - [Conventions](knowledge/project/conventions.md) _(Conventions)_ — How code is written in this repository — file layout, naming, component style, error handling, tests, lint, git and the commands to run.
-- [Overview](knowledge/project/overview.md) _(Project Overview)_ — spanion.in — Ankit Kumar Pandit's portfolio site, an English/Hindi home page and English project pages; what it shows and its parts.
+- [Overview](knowledge/project/overview.md) _(Project Overview)_ — spanion.in — Ankit Kumar Pandit's portfolio site, an English/Hindi home page, English project pages and a blog; what it shows and its parts.
 
 <!-- OKF-KNOWLEDGE-MAP:END -->

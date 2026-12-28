@@ -23,10 +23,18 @@ export function createAdsLoader({
   /** Whether the AdSense script was added to this page. */
   const adsLoaded = () => requested;
 
-  return { loadAds, adsLoaded };
+  /**
+   * For a screen that turns out to have no content: the script can't be removed
+   * once added, so only a fresh load is free of ads.
+   */
+  function reloadIfAdsLoaded(): void {
+    if (adsLoaded()) window.location.reload();
+  }
+
+  return { loadAds, adsLoaded, reloadIfAdsLoaded };
 }
 
-export const { loadAds, adsLoaded } = createAdsLoader({
+export const { loadAds, adsLoaded, reloadIfAdsLoaded } = createAdsLoader({
   client: import.meta.env.VITE_ADSENSE_CLIENT,
   enabled: import.meta.env.PROD,
 });
