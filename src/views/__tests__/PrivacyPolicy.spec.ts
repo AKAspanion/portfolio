@@ -123,7 +123,7 @@ describe('PrivacyPolicy', () => {
 
   it('shows the last-updated date', async () => {
     const { wrapper } = await mountWithApp(PrivacyPolicy, {}, '/privacy');
-    expect(wrapper.text()).toContain('Last updated: December 27, 2026');
+    expect(wrapper.text()).toContain('Last updated: December 28, 2026');
     wrapper.unmount();
   });
 });
@@ -167,5 +167,12 @@ describe('what the policy says about the blog', () => {
     const { body } = lang.privacy.sections.hosting;
     for (const service of FIREBASE) expect(body).toContain(service);
     expect(body).toContain(logs);
+  });
+
+  it.each([
+    ['English', en, 'your browser loads it from YouTube'],
+    ['Hindi', hi, 'आपका ब्राउज़र उसे YouTube से लोड करता है'],
+  ])('says a video contacts YouTube (%s)', (_name, lang, loads) => {
+    expect(lang.privacy.sections.hosting.body).toContain(loads);
   });
 });

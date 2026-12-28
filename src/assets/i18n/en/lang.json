@@ -79,7 +79,7 @@
       },
       "hosting": {
         "title": "Hosting",
-        "body": "The site is hosted on Firebase Hosting, a Google service. It handles each request for a page and may log it, including your IP address, the time and the page requested, under Google's own terms. Blog posts and their images are served from Cloud Firestore, Cloud Storage for Firebase and Cloud Functions for Firebase, also Google services, which may log each request, including your IP address, under the same terms."
+        "body": "The site is hosted on Firebase Hosting, a Google service. It handles each request for a page and may log it, including your IP address, the time and the page requested, under Google's own terms. Blog posts and their images are served from Cloud Firestore, Cloud Storage for Firebase and Cloud Functions for Firebase, also Google services, which may log each request, including your IP address, under the same terms. Some posts include a YouTube video. As you scroll near one, your browser loads it from YouTube, also a Google service, which receives your IP address and browser details and may use cookies and similar identifiers."
       },
       "rights": {
         "title": "Your choices and rights",
