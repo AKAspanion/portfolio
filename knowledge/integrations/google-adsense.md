@@ -1,7 +1,7 @@
 ---
 type: Integration
 title: Google AdSense
-description: Display ads on the home and project pages — the build-time site tag, ads.txt and app-ads.txt from VITE_ADSENSE_CLIENT, and the script loaded on demand at runtime.
+description: Display ads on the home, project and blog pages — the build-time site tag, ads.txt and app-ads.txt from VITE_ADSENSE_CLIENT, and the script loaded on demand at runtime.
 generated: { by: claude-opus-5-5/ga-2.15.0, at: 2026-11-02T19:13:09Z }
 verified: human:ankitp@geekyants.com
 ---
@@ -10,7 +10,7 @@ verified: human:ankitp@geekyants.com
 
 ## What it is used for
 
-Showing Google ads on the home page and the project pages. When ads may appear is a business rule of its own: [[domain/ads-on-content-pages]]. Consent is asked by Google's own consent message, set up in the AdSense dashboard: [[decisions/privacy-policy-linked-from-footer]].
+Showing Google ads on the home page, the project pages and blog pages that show posts. When ads may appear is a business rule of its own: [[domain/ads-on-content-pages]]. Consent is asked by Google's own consent message, set up in the AdSense dashboard: [[decisions/privacy-policy-linked-from-footer]].
 
 ## Configuration
 
@@ -29,6 +29,7 @@ Showing Google ads on the home page and the project pages. When ads may appear i
 
 ## History
 
+- 2026-12-28: ads showed on the home and project pages; now also on the blog. See [Ads only on screens with content](../domain/ads-on-content-pages.md).
 - 2026-12-23: ads showed on the home page only; now also on project pages, because they are publisher content. See [Ads only on screens with content](../domain/ads-on-content-pages.md).
 - 2026-11-04: was `ads.txt` only; now `app-ads.txt` is emitted beside it with the same line, because AdMob verifies the Android weather app against `https://spanion.in/app-ads.txt`.
 

@@ -21,7 +21,7 @@ Each of six projects has a page of its own, so the site carries substantial cont
 ## Where the text and facts live
 
 - Facts: `projectPages` in `src/projects.ts`.
-- Articles: `src/content/projects/<slug>.md`, in Markdown, so the owner can edit them without touching code. `build/markdown.ts` turns each into HTML at build time, so no Markdown parser reaches the browser.
+- Articles: `src/content/projects/<slug>.md`, in Markdown, so the owner can edit them without touching code. `build/markdown.ts` turns each into HTML at build time, so no Markdown parser reaches the browser. `loadArticle()` in `src/articles.ts` fetches one; it is apart from the project list, which the blog's function also imports for the sitemap ([[apps/seo-function]]).
 - Which files of each project's repository the claims come from, and the questions still open for the owner: `docs/project-page-questions.md`.
 
 ## Rules
@@ -31,7 +31,7 @@ Each of six projects has a page of its own, so the site carries substantial cont
 - **Nothing private or risky:** no account ids, keys, open security findings or users' data, even where a repository mentions them.
 - **The owner approves every article**, in the pull request; merging publishes it. When the pages were written he had not yet approved them.
 - **English only.** The article is marked `lang="en"`. A visitor's language changes only the labels around it.
-- **The article is the site's only `v-html`.** It is safe because the HTML comes from the repository's own files and raw HTML in Markdown is off.
+- **The article is shown with `v-html`.** It is safe because the HTML comes from the repository's own files and raw HTML in Markdown is off.
 - **Article images are local WebP files** under `public/`. The build reads each one's size and writes it into the HTML, so its space is held before it arrives or when it fails; a missing, remote or non-WebP image fails the build (`build/webp.ts`).
 - **Links to other sites** in an article open in a new tab with `rel="noopener noreferrer"`.
 - **A failed article.** Moving between pages, the page says it didn't load and offers to try again, and asks for no ads; a second failure while online reloads the page. On a direct load, the article already in the served HTML is kept: the app doesn't mount over it, so the page is as with JavaScript off.
@@ -41,8 +41,13 @@ Each of six projects has a page of its own, so the site carries substantial cont
 
 `src/views/__tests__/ProjectView.spec.ts`, `src/__tests__/articles.spec.ts` (word counts, images, cards and links), `src/__tests__/projects.spec.ts`, `build/__tests__/markdown.spec.ts` and `e2e/projects.spec.ts` ([[quality/testing]]). How to add a page is under Pages in `README.md`.
 
+## History
+
+- 2026-12-28: the article was the site's only `v-html`; now a blog post's body is one too. See [Blog](blog.md).
+
 ## Sources
 
+- `src/articles.ts`
 - `src/views/ProjectView.vue`
 - `src/components/SiteFooter.vue`
 - `src/projects.ts`

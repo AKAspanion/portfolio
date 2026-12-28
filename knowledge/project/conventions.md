@@ -23,6 +23,7 @@ verified: human:ankitp@geekyants.com
 - Visible text comes from i18n keys (`t('…')`), with both `src/assets/i18n/en/lang.json` and `src/assets/i18n/hi/lang.json` updated together ([[domain/locale-parity]]).
 - Icons are SVG paths imported one by one from `@mdi/js` in `src/icons.ts`, never the whole icon font.
 - Build-time code lives in `build/`, as in `build/adsense.ts`. It can't import from `src/`: the build config is a separate TypeScript project.
+- The Cloud Function lives in `functions/`, a package of its own that imports shared helpers from `src/` ([[apps/seo-function]]); security rules tests live in `rules/__tests__/`.
 - Long text goes in Markdown under `src/content/`, not in the JSON content files, as the project articles do ([[features/project-pages]]).
 - Code that runs while a page renders guards browser access with `import.meta.env.SSR` or moves it to `onMounted` ([[decisions/prerendered-pages]]).
 - Component styles are `<style scoped>`, as in `src/views/HomeView.vue`; site-wide rules go in `src/styles/main.css` ([[decisions/scoped-component-styles]]).
@@ -33,6 +34,8 @@ verified: human:ankitp@geekyants.com
 - Input from the URL is decoded defensively and looked up by id, never used as a selector, as in `src/util/sections.ts`.
 - Router failures are handled in `router.onError` in `src/router/index.ts`.
 - A caught load failure is logged with `console.error`, so its cause isn't lost: a failed first navigation or article preload in `src/main.ts`, and a failed article in `src/views/ProjectView.vue`.
+
+- On the blog's screens only a code is logged, never a message that could hold a post's content: use `errorCode()` in `src/util/errorCode.ts`, and `sessionEnded()` there to tell a refused session.
 
 ## Tests
 
@@ -60,6 +63,7 @@ The policy's `checks.commands.typecheck`, `checks.commands.lint`, `checks.comman
 
 ## History
 
+- 2026-12-28: added where the function and rules tests live and how the blog logs failures. See [Blog](../features/blog.md).
 - 2026-12-23: was one `console.error` in the whole app; now each caught load failure is logged, because a failed article was swallowed and its cause lost.
 
 ## Sources
@@ -95,3 +99,5 @@ The policy's `checks.commands.typecheck`, `checks.commands.lint`, `checks.comman
 - `e2e/site.spec.ts`
 - `src/styles/main.css`
 - `src/views/HomeView.vue`
+- `src/util/errorCode.ts`
+- `functions/package.json`

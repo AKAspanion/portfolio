@@ -130,12 +130,13 @@ _Sections other than project/ and apps/ are listed by folder. Follow `knowledge/
 
 ### apps
 
+- [seo (blog function)](knowledge/apps/seo-function.md) _(Application)_ — The Cloud Function in functions/ that answers the blog's public pages, the sitemap and the RSS feed by filling the live app.html, and how it is bundled and cached.
 - [spanion-portfolio (web)](knowledge/apps/spanion-portfolio.md) _(Application)_ — The portfolio web app at the repository root — Vue 3, Vite, Vuetify, Pinia, Vue Router and vue-i18n in TypeScript.
 
 ### project
 
-- [Architecture](knowledge/project/architecture.md) _(Architecture)_ — A static Vue 3 single-page app on Firebase Hosting with no backend, its public pages rendered to HTML at build time — startup order, data flow to screen, scrolling and the build steps.
+- [Architecture](knowledge/project/architecture.md) _(Architecture)_ — A Vue 3 single-page app on Firebase Hosting, static but for the blog's Firebase services and one Cloud Function — startup order, data flow to screen, scrolling and the build steps.
 - [Conventions](knowledge/project/conventions.md) _(Conventions)_ — How code is written in this repository — file layout, naming, component style, error handling, tests, lint, git and the commands to run.
-- [Overview](knowledge/project/overview.md) _(Project Overview)_ — spanion.in — Ankit Kumar Pandit's portfolio site, an English/Hindi home page and English project pages; what it shows and its parts.
+- [Overview](knowledge/project/overview.md) _(Project Overview)_ — spanion.in — Ankit Kumar Pandit's portfolio site, an English/Hindi home page, English project pages and a blog; what it shows and its parts.
 
 <!-- OKF-KNOWLEDGE-MAP:END -->

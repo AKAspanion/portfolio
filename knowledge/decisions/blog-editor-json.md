@@ -19,6 +19,8 @@ Posts are written in a TipTap editor and the post body is stored as TipTap's JSO
 
 On top of the schema, rendering allows link targets only with the `https:`, `http:` and `mailto:` protocols, and image sources only over `https:`.
 
+`renderPost()` first rebuilds the stored document from the allowed nodes, marks and attributes, and writes the code highlighting itself, since `generateHTML` doesn't run the editor's highlighting plugin. The browser and the function ([[apps/seo-function]]) so give the same HTML.
+
 Chosen because it gives the owner a familiar "standard blog" editing experience, and structured JSON can't carry a script the way stored HTML or Markdown with raw HTML can.
 
 ## Consequences
@@ -26,6 +28,12 @@ Chosen because it gives the owner a familiar "standard blog" editing experience,
 - TipTap and its extensions become dependencies, loaded only by the blog's routes, never by the home page.
 - Changing the set of allowed elements later means the editor and the renderer change together; older posts keep rendering as long as their nodes stay in the schema.
 
+## History
+
+- 2026-12-28: added how `renderPost()` rebuilds and highlights the document, as built.
+
 ## Sources
 
+- `src/util/postSchema.ts`
+- `src/util/renderPost.ts`
 - `docs/specs/2026-11-03-blog.md`

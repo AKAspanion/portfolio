@@ -2,6 +2,7 @@
 
 <!-- GA-GENERATED:index -->
 
+- [Blog](blog.md) - A public list at /blog and a page per post, and an owner-only manager at /blog/manage with a table of posts and a TipTap editor with image upload.
 - [Navigation menu](navigation-menu.md) - The full-screen menu opened from the hamburger button — jumps to a home section from any page, holds the theme and language toggles, and manages keyboard focus.
 - [Not-found page and old URLs](not-found-and-redirects.md) - Old addresses redirect to the page that replaced them or home, every other unknown path is a noindex 404 with status 404 and no ads, and a stale chunk after a deploy triggers one reload.
 - [Portfolio home page](portfolio-home.md) - The home page — an intro, then about, projects, skills, experience and contact sections and a footer — with the intro delay, deep links by hash, project cards and hover previews.

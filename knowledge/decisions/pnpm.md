@@ -28,10 +28,13 @@ Decided by the developer, in chat, on 2026-11-04.
 
 - Commands in the README, the ga check commands (`.ga/config.json`) and the runbooks use `pnpm` and `pnpm exec`, not `npm` and `npx`.
 - The runtime audit in CI is `pnpm audit --prod --audit-level moderate`.
-- `pnpm dlx` run inside the project applies the overrides to the tool it fetches too. The forced `minimatch` crashes `firebase-tools` when its Hosting emulator serves a request (`TypeError: minimatch is not a function`). `pnpm --ignore-workspace dlx` keeps them out: the emulator ran that way from inside the project on 2026-12-27 and answered correctly ([[integrations/firebase-hosting]]). `scripts.deploy` in `package.json` still runs `firebase-tools` without the flag; whether a Hosting-only deploy by hand hits the crash was not run.
+- `pnpm dlx` run inside the project applies the overrides to the tool it fetches too. The forced `minimatch` crashes `firebase-tools` when its Hosting emulator serves a request (`TypeError: minimatch is not a function`). `pnpm --ignore-workspace dlx` keeps them out: the emulator ran that way from inside the project on 2026-12-27 and answered correctly ([[integrations/firebase-hosting]]). Every script and workflow that fetches `firebase-tools` passes the flag.
+- `functions/` is a pnpm root of its own, with its own lockfile and `functions/pnpm-workspace.yaml`, so the root's overrides and settings stay out. It is installed with `pnpm -C functions install --frozen-lockfile`, **without** `--ignore-workspace`: the flag would ignore that file too, and pnpm fails an install that leaves a dependency's install script undecided. The file refuses the scripts it lists, and Google's build installs with it as well.
+- `pnpm-workspace.yaml` refuses the install scripts of the new dependencies too (`allowBuilds`).
 
 ## History
 
+- 2026-12-28: `scripts.deploy` ran `firebase-tools` without `--ignore-workspace` and there was one package; now every call passes the flag and `functions/` is a second pnpm root, because of the blog's function.
 - 2026-12-27: `firebase-tools` was run from a folder outside the project; now `pnpm --ignore-workspace dlx` runs it inside, because the flag was tried and works.
 
 ## Sources
@@ -43,3 +46,6 @@ Decided by the developer, in chat, on 2026-11-04.
 - `.github/workflows/deploy.yml`
 - `.github/dependabot.yml`
 - `.ga/config.json`
+- `functions/pnpm-workspace.yaml`
+- `functions/package.json`
+- `README.md`

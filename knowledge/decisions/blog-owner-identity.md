@@ -26,5 +26,8 @@ An email rather than a user id, because it is known before the owner's first sig
 
 ## Sources
 
+- `firestore.rules`
+- `storage.rules`
+- `src/composables/useOwner.ts`
 - `src/content.ts`
 - `docs/specs/2026-11-03-blog.md`

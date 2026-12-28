@@ -17,13 +17,17 @@ AdSense's consent message, shown by Google to visitors in the EEA, the UK and Sw
 
 - Consent is handled by Google's consent message, configured in the AdSense dashboard. The site builds no consent banner or consent platform of its own, and `loadAds()` gets no consent step.
 - The privacy policy is a page of the site at `/privacy`, in English and Hindi.
-- The footer of the home page and of each project page links to it (`src/components/SiteFooter.vue`). Search engines also find it in the sitemap.
+- The footer of the home page, of each project page and of the blog's list and post pages links to it (`src/components/SiteFooter.vue`). Search engines also find it in the sitemap.
 
 ## Consequences
 
 - Whether consent is asked depends on the message being published in the AdSense dashboard, which the repository can't show.
 - A visitor can now reach `/privacy` from a page that has already loaded the ad script: [[questions/ad-script-on-privacy]].
 - The not-found page has no such link: [[findings/not-found-page-has-no-privacy-link]].
+
+## History
+
+- 2026-12-28: the footer with the link was on the home and project pages; now also on the blog's list and post pages. See [Blog](../features/blog.md).
 
 ## Assumed
 

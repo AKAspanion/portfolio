@@ -17,7 +17,9 @@ Any change to the site's text or content is made in both locales:
 - Every project has its card and screenshot image, an `https://` link, and tag icons that resolve.
 - Every job has its logo and an `https://` link; every skill has its SVG icon.
 - Every social link has an `https://` URL whose domain has a brand icon in `src/icons.ts`.
-- Every nav item points at a section that exists on the home page.
+- Every nav item points at a section that exists on the home page, or at a route that isn't the 404.
+
+Blog posts are outside it: each is written once, in one language ([[decisions/blog-posts-single-language]]).
 
 The project pages' articles and facts are outside this rule: they are English only, held in Markdown and `src/projects.ts`, not in the content lists ([[features/project-pages]]). Their labels, the about section, the project cards and the menu are inside it.
 
@@ -31,6 +33,7 @@ The nav-item check compares against a list of section ids written in that test, 
 
 ## History
 
+- 2026-12-28: every nav item pointed at a home section; now one may open a route, for the Blog item. See [Navigation menu](../features/navigation-menu.md).
 - 2026-12-23: covered all the site's text; now project articles and facts are English only and outside it, because the developer approved English-only project pages. See [Project pages with real content](../requirements/project-pages.md).
 
 ## Sources
