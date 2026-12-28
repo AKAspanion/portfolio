@@ -38,7 +38,7 @@ test('ads are requested only after the home content is shown', async ({
 });
 
 test('legacy section URLs redirect home', async ({ page }) => {
-  for (const path of ['/about', '/projects/notes-app', '/contact']) {
+  for (const path of ['/about', '/projects', '/contact']) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/$/);
   }
@@ -51,6 +51,7 @@ test('old project addresses lead to the page that replaced them', async ({
   for (const [from, to] of [
     ['/projects/ui-nuemorphism', /\/projects\/ui-neumorphism$/],
     ['/projects/flash-cards', /\/projects\/flashcards$/],
+    ['/projects/dog-training-startup', /\/projects\/dog-training-website$/],
   ] as const) {
     await page.goto(from);
     await expect(page).toHaveURL(to);

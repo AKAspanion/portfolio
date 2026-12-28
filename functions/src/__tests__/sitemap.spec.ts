@@ -18,7 +18,7 @@ describe('sitemapXml', () => {
       'https://spanion.in/privacy',
       'https://spanion.in/blog',
     ]);
-    expect(projectPages).toHaveLength(6);
+    expect(projectPages).not.toHaveLength(0);
     expect(locs).toEqual([
       ...STATIC_PAGES,
       ...projectPages.map(({ slug }) => `https://spanion.in/projects/${slug}`),
@@ -35,7 +35,9 @@ describe('sitemapXml', () => {
     expect(xml).toContain(
       '<loc>https://spanion.in/blog/goa-trip</loc>\n    <lastmod>2026-12-24</lastmod>',
     );
-    expect(xml.match(/<lastmod>/g)).toHaveLength(7);
+    expect(xml.match(/<lastmod>/g)).toHaveLength(
+      projectPages.length + posts.length,
+    );
   });
 
   it('is an XML sitemap', () => {

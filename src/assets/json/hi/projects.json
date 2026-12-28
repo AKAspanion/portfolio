@@ -131,6 +131,7 @@
     "name": "ग्रोसरी ऐप प्रोटोटाइप",
     "img": "grocery",
     "link": "https://github.com/AKAspanion/react-native-grocery",
+    "page": "grocery-app",
     "icons": [
       {
         "name": "रियेक्ट नेटिव",
@@ -143,6 +144,7 @@
     "name": "लेंस-न-लाइट",
     "img": "lnl",
     "link": "https://lens-n-light.web.app/",
+    "page": "lens-n-light",
     "icons": [
       {
         "name": "भीयू",
@@ -160,6 +162,7 @@
     "name": "नोट्स अप्प",
     "img": "note",
     "link": "https://akaspanion.github.io/iarani-test/",
+    "page": "notes-app",
     "icons": [
       {
         "name": "रियेक्ट",
@@ -182,6 +185,7 @@
     "name": "फीचर फ़ोन क्लोन",
     "img": "phone",
     "link": "https://akaspanion.github.io/ownerstown-test-app/",
+    "page": "feature-phone",
     "icons": [
       {
         "name": "एचटीएम्ल",
@@ -199,6 +203,7 @@
     "name": "गिटहब यूजर खोज",
     "img": "search",
     "link": "https://akaspanion.github.io/achimo-test/",
+    "page": "github-user-search",
     "icons": [
       {
         "name": "रियेक्ट",
@@ -211,6 +216,7 @@
     "name": "वीडियो चैट रूम",
     "img": "chat",
     "link": "https://spanion-video-chat.onrender.com/",
+    "page": "video-chat-room",
     "icons": [
       {
         "name": "नोड",
@@ -228,6 +234,7 @@
     "name": "स्नेक गेम",
     "img": "snake",
     "link": "https://akaspanion.github.io/react-redux-snake/",
+    "page": "snake-game",
     "icons": [
       {
         "name": "रियेक्ट",
@@ -245,6 +252,7 @@
     "name": "डॉग ट्रेनिंग स्टार्टअप  वेबसाइट",
     "img": "paw",
     "link": "https://akaspanion.github.io/dog-training-academy-start-up/",
+    "page": "dog-training-website",
     "icons": [
       {
         "name": "एचटीएम्ल",

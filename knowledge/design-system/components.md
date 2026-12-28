@@ -29,6 +29,8 @@ Layout primitives, buttons, icons and progress rings come from Vuetify (auto-imp
 
 The cursor sits in a layer clipped to the page: it stays where the mouse last was, and unclipped it kept a shorter page scrolling as far as the longer one before it.
 
+The "view" links on the project cards use `HoverText` with `noSweep`: the bar that sweeps over other hover text hid the word "view".
+
 In the HTML the build renders, `MaskText` shows its text and the cursor, progress ring and social links are left out ([[decisions/prerendered-pages]]).
 
 Composables:
@@ -42,6 +44,7 @@ Shared state for all of these is `useUiStore` in `src/stores/ui.ts`. Accessibili
 ## History
 
 - 2026-12-28: added `PostCard`, `PostEditor`, `SignInPanel` and `useOwner`, for the blog. See [Blog](../features/blog.md).
+- 2026-12-27: was the sweep on every `HoverText`; now the "view" links have none, because it covered their text.
 - 2026-12-23: the cursor was unclipped and there was no footer component; now the cursor layer is clipped to the page and `SiteFooter` is shared, because project pages brought navigation between pages of different heights. See [Project pages](../features/project-pages.md).
 
 ## Sources

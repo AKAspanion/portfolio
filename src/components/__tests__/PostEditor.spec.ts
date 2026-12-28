@@ -30,7 +30,7 @@ async function open(modelValue = doc(paragraph('Hello world'))) {
     props: { modelValue, postId: 'p1' },
   });
   await flushPromises();
-  const editor = wrapper.findComponent(EditorContent).props('editor') as Editor;
+  const editor: Editor = wrapper.findComponent(EditorContent).props('editor');
 
   const tool = (name: keyof typeof en.toolbar) =>
     wrapper.get(`button[aria-label="${en.toolbar[name]}"]`);

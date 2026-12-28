@@ -14,6 +14,8 @@ const props = defineProps<{
   /** Makes the text a link; external links open in a new tab. */
   href?: string;
   classes?: string;
+  /** Leaves out the bar that sweeps over the text on hover. */
+  noSweep?: boolean;
 }>();
 
 defineEmits<{ click: [event: MouseEvent] }>();
@@ -56,6 +58,7 @@ function onEdge(e: MouseEvent) {
     :class="[
       classes,
       `${side}--hover`,
+      noSweep ? '' : 'sweep--hover',
       theme.current.value.dark ? 'dark--hover' : 'white--hover',
     ]"
     @mousemove="textHover($event)"
@@ -82,7 +85,7 @@ function onEdge(e: MouseEvent) {
   position: relative;
 }
 
-.hover--text::before {
+.hover--text.sweep--hover::before {
   top: 0;
   width: 0%;
   content: '';
@@ -104,8 +107,8 @@ function onEdge(e: MouseEvent) {
   background: #212121;
 }
 
-.hover--text:hover::before,
-.hover--text:focus-visible::before {
+.hover--text.sweep--hover:hover::before,
+.hover--text.sweep--hover:focus-visible::before {
   width: 100%;
 }
 </style>

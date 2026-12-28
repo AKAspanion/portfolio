@@ -178,6 +178,7 @@ onBeforeUnmount(() => {
                       project.page ? `/projects/${project.page}` : project.link
                     "
                     :link="`/images/ss/${project.img}.webp`"
+                    no-sweep
                     class="text-center home-text--name"
                     :text="`${t(project.page ? 'project.read' : 'projects.go-to')}, ${project.name}`"
                     @click="project.page && openPage($event, project.page)"
@@ -299,8 +300,7 @@ onBeforeUnmount(() => {
                       classes="home-text--name"
                       :link="`/images/${job.img}.webp`"
                     >
-                      {{ job.name }}</HoverText
-                    >,
+                      {{ job.name }}</HoverText>,
                   </MaskText>
                 </h3>
                 &nbsp;

@@ -4,6 +4,9 @@
       "spec": "suggest",
       "plan": "always",
       "tdd": "encouraged"
+    },
+    "review": {
+      "acceptance": "off"
     }
   },
   "habitsOffered": "2026-11-03",

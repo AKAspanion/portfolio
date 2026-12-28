@@ -10,7 +10,7 @@ verified: human:ankitp@geekyants.com
 
 ## Purpose
 
-The personal portfolio of Ankit Kumar Pandit, a software engineer, served at spanion.in (`SITE_URL` in `src/util/seo.ts`). The home page introduces him, then shows an about section, his projects, skills, work experience and contact links. Six projects have a page of their own ([[features/project-pages]]), and there is a privacy policy. The interface can be read in English or Hindi and in a light or dark theme; the project articles are in English only.
+The personal portfolio of Ankit Kumar Pandit, a software engineer, served at spanion.in (`SITE_URL` in `src/util/seo.ts`). The home page introduces him, then shows an about section, his projects, skills, work experience and contact links. Every project has a page of its own ([[features/project-pages]]), and there is a privacy policy. The interface can be read in English or Hindi and in a light or dark theme; the project articles are in English only.
 
 There is also a blog ([[features/blog]]). Visitors have no accounts or forms. Everything but the blog's posts comes from files in the repository; the posts are written by the owner on the site and held in Firebase. The site carries Google AdSense ads on screens with content ([[domain/ads-on-content-pages]]).
 
@@ -29,6 +29,7 @@ The questions found while learning the code are answered; see [[decisions/adsens
 ## History
 
 - 2026-12-28: had no backend; now there is a blog with posts in Firebase and a Cloud Function. See [Personal blog](../requirements/blog.md).
+- 2026-12-27: was six projects with a page of their own; now every project has one. See [Project pages with real content](../requirements/project-pages.md).
 - 2026-12-23: was a single page a visitor scrolls, with ads on the home page only; now there are project pages with ads too, because AdSense rejected the site for low value content. See [Project pages with real content](../requirements/project-pages.md).
 
 ## Sources

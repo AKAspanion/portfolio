@@ -39,7 +39,7 @@ To add a project page:
 1. Add the project to `projectPages` in `src/projects.ts`: its slug, facts, links, cover image (a file under `public/`, with its real width and height) and dates.
 2. Write the article in `src/content/projects/<slug>.md`, starting its headings at `##`.
 3. Set `"page": "<slug>"` on the project's card in both `src/assets/json/en/projects.json` and `src/assets/json/hi/projects.json`, adding the card if there isn't one.
-4. Update the tests that list the projects: `src/__tests__/projects.spec.ts`, `src/__tests__/articles.spec.ts` (which also holds each article to 600–900 words) and `e2e/projects.spec.ts`.
+4. Update the tests that list the projects: `src/__tests__/projects.spec.ts`, `src/__tests__/articles.spec.ts` (which also holds the first six articles to 600–900 words and every other one to 350–600) and `e2e/projects.spec.ts`.
 
 The route, the built HTML and the sitemap entry follow from the list.
 

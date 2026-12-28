@@ -7,7 +7,7 @@
   "copyright": "© {year} ANKIT KUMAR",
   "about": {
     "title": "ABOUT",
-    "body": "I'm a software engineer at GeekyAnts in Bengaluru, where I have worked since October 2020. Before that I built reusable web components and a UI framework with Vue and Vuetify at Global IDs in Kolkata, and REST APIs with Node at TCS.\n\nOn my own I build and maintain apps, mostly in TypeScript and JavaScript with Vue, React and Firebase, and one in Flutter. They include UI Neumorphism, a React component library with more than 600 stars on GitHub; a platform game that runs in the browser; and apps for studying with flash cards, keeping track of tasks, checking the weather and splitting bills. Their code is public. Six of the projects below have a page of their own, about how they work and what was hard to get right."
+    "body": "I'm a software engineer at GeekyAnts in Bengaluru, where I have worked since October 2020. Before that I built reusable web components and a UI framework with Vue and Vuetify at Global IDs in Kolkata, and REST APIs with Node at TCS.\n\nOn my own I build and maintain apps, mostly in TypeScript and JavaScript with Vue, React and Firebase, and one in Flutter. They include UI Neumorphism, a React component library with more than 600 stars on GitHub; a platform game that runs in the browser; and apps for studying with flash cards, keeping track of tasks, checking the weather and splitting bills. Their code is public. Each project below has a page of its own, about how it works and where it stands."
   },
   "projects": {
     "title": "PROJECTS",

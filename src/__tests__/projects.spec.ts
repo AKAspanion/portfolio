@@ -4,7 +4,7 @@ import { loadArticle } from '@/articles';
 import { findProject, projectPages } from '@/projects';
 
 describe('projectPages', () => {
-  it('holds the six projects', () => {
+  it('holds the fourteen projects', () => {
     expect(projectPages.map((p) => p.slug)).toEqual([
       'ui-neumorphism',
       'dinos-adventure',
@@ -12,7 +12,22 @@ describe('projectPages', () => {
       'task-manager',
       'beautiful-weather',
       'splitify',
+      'lens-n-light',
+      'video-chat-room',
+      'grocery-app',
+      'snake-game',
+      'notes-app',
+      'feature-phone',
+      'github-user-search',
+      'dog-training-website',
     ]);
+  });
+
+  it('marks the eight smaller projects as archived', () => {
+    const archived = projectPages.filter((p) => p.status === 'archived');
+    expect(archived.map((p) => p.slug)).toEqual(
+      projectPages.slice(6).map((p) => p.slug),
+    );
   });
 
   it('keeps every summary short and every link secure', () => {
